@@ -11,6 +11,8 @@ How it works
 * packets/MECH191_Unit_N_Handout_Packet.pdf is all of a unit's numbered
   handouts merged in order.
 * index.html is regenerated from scratch.
+* If Unit_N/blank/<same file name>_blank.pdf exists (a copy with the added
+  notes removed), that handout also gets a "Blank copy" button.
 
 To add a handout: drop "<number>_<name>.pdf" into the unit folder, optionally
 add a nice title to TITLES below, then run:   python3 build_handouts.py
@@ -131,12 +133,16 @@ def handouts(unit):
     return items
 
 
-def actions(href, label):
+def actions(href, label, blank_href=None):
     a = html.escape(label)
-    return (f'<a class="primary" href="{href}" target="_blank" rel="noopener" '
-            f'aria-label="Open in new tab: {a} (PDF)">Open in new tab</a>\n'
-            f'                    <a href="{href}" download '
-            f'aria-label="Download file: {a} (PDF)">Download file</a>')
+    out = (f'<a class="primary" href="{href}" target="_blank" rel="noopener" '
+           f'aria-label="Open in new tab: {a} (PDF)">Open in new tab</a>\n'
+           f'                    <a href="{href}" download '
+           f'aria-label="Download file: {a} (PDF)">Download file</a>')
+    if blank_href:
+        out += (f'\n                    <a class="blank" href="{blank_href}" target="_blank" rel="noopener" '
+                f'aria-label="Open blank copy, notes removed: {a} (PDF)">Blank copy</a>')
+    return out
 
 
 def build():
@@ -153,6 +159,8 @@ def build():
             total += len(reader.pages)
             title = TITLES.get(stem) or fallback_title(stem)
             href = f"Unit_{unit}/{f.name}"
+            blank = f.parent / "blank" / (f.stem + "_blank.pdf")
+            blank_href = f"Unit_{unit}/blank/{blank.name}" if blank.exists() else None
             rows.append((num, f"""            <li>
                 <span class="num" aria-hidden="true">{num}</span>
                 <div class="info">
@@ -160,7 +168,7 @@ def build():
                     <div class="handout-meta">{meta(f, len(reader.pages))}</div>
                 </div>
                 <div class="actions">
-                    {actions(href, f"Handout {num}: {title}")}
+                    {actions(href, f"Handout {num}: {title}", blank_href)}
                 </div>
             </li>"""))
 
@@ -251,6 +259,7 @@ TEMPLATE = """<!DOCTYPE html>
         .actions a { font-size: 0.9rem; padding: 6px 12px; border-radius: 6px; text-decoration: none;
             border: 1px solid #027ab8; color: #027ab8; background: #ffffff; white-space: nowrap; }
         .actions a.primary { background: #027ab8; color: #ffffff; }
+        .actions a.blank { border-style: dashed; color: #1e3a5f; border-color: #1e3a5f; }
         .actions a:hover { text-decoration: underline; }
 
         .process-h { font-size: 1.05rem; color: #334155; margin: 20px 0 10px; }
@@ -269,7 +278,8 @@ TEMPLATE = """<!DOCTYPE html>
     <p class="intro">
         These are the printable handouts used in class, organized by unit and numbered in the order they are used.
         Select <strong>Open in new tab</strong> to view a handout in your browser, or <strong>Download file</strong> to save a copy
-        for printing. Each unit also has a <strong>Full Handout Packet</strong> that combines all of that unit's handouts into one PDF.
+        for printing. Handouts marked <strong>Blank copy</strong> also come as a version with the notes removed, for filling in yourself.
+        Each unit also has a <strong>Full Handout Packet</strong> that combines all of that unit's handouts into one PDF.
     </p>
 
     <nav class="unit-nav" aria-label="Jump to unit">
