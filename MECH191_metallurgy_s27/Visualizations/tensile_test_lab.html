@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<link rel="stylesheet" href="../a11y.css">
+<script src="../a11y.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tensile Test Lab – MECH191</title>
+<!--
+  TENSILE TEST LAB: a classroom simulator.
+  It needs no server, build step or login. The only shared files are ../a11y.css and ../a11y.js.
+
+  INSTRUCTORS: everything you are likely to change is in the first <script> block below:
+    SETTINGS  comparison limits, coupon size, coupon-to-coupon scatter, random example
+    ALLOYS    the published values, conditions and sources
+  Store all values in SI (GPa, MPa, %). The page converts them for display.
+-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-semi-condensed@5/600.css">
+<style>
+:root{
+  color-scheme:light;
+  --enamel:#2c5f57; --enamel-deep:#1d443e; --bench:#e3ebe6; --paper:#fbfdfb;
+  --grid:#d3e2d9; --ink:#17231f; --soft:#4b5c55; --line:#b5c6bd;
+  --you:#1d4fc4; --pub:#b4540a; --ok:#1c6b3a; --warn:#8a5a00; --far:#a8261c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bench);color:var(--ink);font:400 16px/1.5 Barlow,"Segoe UI",system-ui,sans-serif}
+h1,h2{font-family:"Barlow Semi Condensed",Barlow,"Segoe UI",sans-serif;font-weight:600;line-height:1.15;margin:0}
+h1{font-size:1.9rem} h2{font-size:1.35rem}
+p{margin:.4rem 0;max-width:70ch}
+a{color:var(--enamel-deep)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--you);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px}
+header{background:var(--enamel);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;padding-top:18px;padding-bottom:18px}
+header h1{margin-right:auto}
+header label{display:grid;gap:2px;font-size:.9rem}
+header select{background:#fff;color:var(--ink);border:0;border-radius:3px;padding:8px 10px;min-width:220px;max-width:100%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;color:var(--ink);padding:7px 13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--enamel-deep);color:#fff}
+.bench{display:grid;grid-template-columns:330px 200px minmax(0,1fr);gap:0;margin-top:22px;background:var(--paper);border:1px solid var(--line)}
+.bench>*{padding:20px}
+.notes{border-right:1px solid var(--line)}
+.field{display:grid;grid-template-columns:1fr 104px 74px;gap:8px;align-items:center;margin:9px 0}
+.field input,.field select,.wide input{width:100%;border:1px solid var(--soft);background:#fff;border-radius:3px;padding:7px 9px}
+.field select{padding:7px 4px}
+.field .u{color:var(--soft)}
+.wide{display:grid;gap:3px;margin:12px 0}
+.hint{color:var(--soft);font-size:.92rem}
+.msg{margin:8px 0;padding-left:10px;border-left:3px solid var(--warn);font-size:.94rem}
+.msg.bad{border-color:var(--far)} .msg:empty{display:none}
+.go{width:100%;border:0;border-radius:3px;background:var(--you);color:#fff;font-weight:600;font-size:1.05rem;padding:12px;cursor:pointer}
+.go:disabled{background:#8fa09a;cursor:not-allowed}
+.quiet{border:1px solid var(--soft);background:#fff;border-radius:3px;padding:8px 14px;cursor:pointer}
+.rig{background:var(--bench);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:10px}
+.rig svg{width:100%;max-width:170px;height:auto}
+.read{width:100%;display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:2px 8px;font-variant-numeric:tabular-nums}
+.read b{font-weight:600;text-align:right}
+.plotHead{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-bottom:8px}
+.plotHead h2{margin-right:auto}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.94rem;margin-top:6px}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.key i{width:24px;border-top:3px solid var(--you)}
+.key i.old{border-color:#6e8bd0;border-width:2px} .key i.pub{border-top-style:dashed;border-color:var(--pub)} .key i.off{border-top:2px dotted var(--ink)}
+.plot{position:relative} .plot svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;padding:5px 9px;border-radius:3px;font-size:.9rem;white-space:nowrap;display:none;font-variant-numeric:tabular-nums}
+section.cmp{background:var(--paper);border:1px solid var(--line);margin-top:22px;padding:22px 20px}
+.strip{display:grid;grid-template-columns:150px 1fr 250px;gap:6px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--grid)}
+.strip:first-of-type{border-top:0}
+.strip svg{width:100%;height:58px;display:block}
+.strip b{font-weight:600} .strip .v{font-variant-numeric:tabular-nums}
+.state{font-weight:600} .state.ok{color:var(--ok)} .state.warn{color:var(--warn)} .state.far{color:var(--far)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin-top:10px}
+th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--grid);white-space:nowrap}
+th:first-child,td:first-child{text-align:left} th{font-weight:600} tbody th{font-weight:400}
+tr.sum td,tr.sum th{border-top:2px solid var(--soft);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+details{margin:22px 0}
+footer{padding-top:4px;padding-bottom:36px} summary{cursor:pointer;font-weight:600}
+#ex{border-top:1px solid var(--grid);margin-top:16px;padding-top:14px}
+#exTbl th:last-child,#exTbl td:last-child{text-align:left;white-space:normal;min-width:210px}
+[hidden]{display:none!important}
+@media(max-width:1000px){.bench{grid-template-columns:300px 1fr}.notes{border-right:1px solid var(--line)}.rig{border-right:0}.plotCell{grid-column:1/-1;border-top:1px solid var(--line)}}
+@media(max-width:640px){.wrap{padding:0 12px}.bench{grid-template-columns:minmax(0,1fr)}.bench>*{padding:16px 14px}.notes{border-right:0;border-bottom:1px solid var(--line)}.rig svg{max-width:120px}
+ .strip{grid-template-columns:1fr} header label,header select{width:100%}}
+@media print{header select,.acts,.go,details,footer{display:none}body{background:#fff}.bench,section.cmp{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<script>
+/* ===================== INSTRUCTOR SETTINGS ===================== */
+const SETTINGS = {
+  // Difference from the published value still called "normal spread", in percent.
+  // These are classroom guidelines, not limits from a standard. Up to twice this is "outside".
+  limits: { E: 5, YS: 10, UTS: 7, HARD: 8 },
+
+  // Coupon-to-coupon scatter (one standard deviation, percent). Teaching assumptions, not measured data.
+  scatter: { E: 1.0, YS: 2.5, UTS: 1.5, EL: 5, HARD: 2 },
+
+  // "Show a random example": each property moves by up to this percent either way. Larger than coupon
+  // scatter on purpose, so students can see the effect. Before a student's first pull the example
+  // starts from this made-up metal, so it never reveals the published answers.
+  example: { E: 5, YS: 10, UTS: 7, EL: 15 },
+  exampleMetal: { E: 150, YS: 300, UTS: 450, EL: 20, drop: .15 },
+
+  // ASTM E8 subsize flat coupon: 1/4 in wide, 1/8 in thick, 1 in gauge length.
+  coupon: { widthIn: 0.25, thickIn: 0.125 },
+  maxCoupons: 5
+};
+
+/* E in GPa; YS, UTS in MPa; EL in %; HARD holds each hardness scale that has a published value.
+   Use null for anything the source does not publish: the page then says so instead of comparing it.
+   Leave cond empty if the source states no condition. If EL is null, students must enter elongation.
+   drop = share of peak stress lost between necking and fracture (sets the look of the curve's tail).
+   note is shown with the comparison. src is a list of [label, url]. */
+const ALLOYS = [
+ {id:"1018", group:"Carbon steel", name:"1018 steel", cond:"cold drawn", E:205, YS:370, UTS:440, EL:15, HARD:{HB:126,HRB:71}, drop:.22, steel:true,
+  src:[["AZoM, AISI 1018","https://www.azom.com/article.aspx?ArticleID=9138"]]},
+ {id:"1045", group:"Carbon steel", name:"1045 steel", cond:"cold drawn", E:205, YS:530, UTS:625, EL:12, HARD:{HB:179,HRB:88}, drop:.18, steel:true,
+  src:[["MatWeb data sheet copy, AISI 1045","https://www.scribd.com/doc/120642837/AISI-1045"]]},
+ {id:"1095", group:"Carbon steel", name:"1095 steel", cond:"annealed at 790°C (1450°F)", E:205, YS:380, UTS:665, EL:13, HARD:{HB:192,HRB:91}, drop:.10, steel:true,
+  note:"MatWeb converted the Rockwell B value from Brinell. 1095 is much stronger as rolled or hardened, so match the annealed condition.",
+  src:[["MatWeb, AISI 1095 annealed","https://www.matweb.com/search/datasheet.aspx?matguid=82b0d5fe53214415b27997c49964fd00&ckck=1"]]},
+ {id:"304", group:"Stainless steel", name:"304 stainless", cond:"annealed", E:200, YS:241, UTS:586, EL:55, HARD:{HB:150}, drop:.2,
+  src:[["Typical stainless properties table","https://www.scribd.com/doc/87049134/Stainless-Steel"],["MakeItFrom, 304 and 316","https://www.makeitfrom.com/compare/Annealed-304-Stainless-Steel/Annealed-316-Stainless-Steel"]]},
+ {id:"316", group:"Stainless steel", name:"316 stainless", cond:"annealed bar", E:200, YS:240, UTS:550, EL:60, HARD:{HB:149,HRB:80}, drop:.2,
+  src:[["MatWeb data sheet copy, 316 annealed bar","https://quickparts.com/wp-content/uploads/2024/05/316-Stainless-Steel.pdf"],["MakeItFrom, 304 and 316","https://www.makeitfrom.com/compare/Annealed-304-Stainless-Steel/Annealed-316-Stainless-Steel"],["Typical stainless properties table (elongation)","https://www.scribd.com/doc/87049134/Stainless-Steel"]]},
+ {id:"17-4", group:"Stainless steel", name:"17-4PH stainless", cond:"H900", E:197, YS:1275, UTS:1379, EL:9, HARD:{HRC:45}, drop:.14,
+  note:"17-4PH changes a lot with heat treatment. The same source lists 793 MPa yield and 1103 MPa tensile for Condition A.",
+  src:[["Cleveland-Cliffs, 17-4 PH","https://d1io3yog0oux5.cloudfront.net/_7ce3a04c09e74bf31ff5f89fc888db25/clevelandcliffs/db/1190/10503/file/CLF_ProductData_17-4-PHSS_052021.pdf"]]},
+ {id:"6061", group:"Aluminum", name:"6061 aluminum", cond:"T6", E:68.9, YS:276, UTS:310, EL:12, HARD:{HB:95,HRB:60}, drop:.16,
+  src:[["ASM data sheet copy, 6061-T6","https://www.aerospacemetals.com/wp-content/uploads/2023/06/Aluminum-6061-T6-6061-T651.pdf"]]},
+ {id:"5086", group:"Aluminum", name:"5086 aluminum", cond:"H32", E:71, YS:207, UTS:290, EL:12, HARD:{HB:78}, drop:.08,
+  src:[["ASM data sheet copy, 5086-H32","https://www.aerospacemetals.com/wp-content/uploads/2023/06/Aluminum-5086-H116-5086-H32.pdf"]]},
+ {id:"2024", group:"Aluminum", name:"2024 aluminum", cond:"T3", E:73.1, YS:345, UTS:483, EL:18, HARD:{HB:120,HRB:75}, drop:.05,
+  src:[["ASM data sheet copy, 2024-T3","https://www.aerospacemetals.com/wp-content/uploads/2023/06/Aluminum-2024-T3.pdf"]]},
+ {id:"260", group:"Brass", name:"260 cartridge brass", cond:"H02 half hard", E:110, YS:360, UTS:420, EL:25, HARD:{HRB:69}, drop:.18,
+  note:"The elongation here was read from a table with unclear columns. Confirm it before grading on it.",
+  src:[["MakeItFrom, H02 C26000","https://www.makeitfrom.com/material-properties/Half-Hard-H02-C26000-Brass"],["Copper Development Association, C26000","https://alloys.copper.org/alloy/C26000"]]},
+ {id:"360", group:"Brass", name:"360 free-cutting brass", cond:"H02 half hard", E:97, YS:310, UTS:386, EL:20, HARD:{HRB:62}, drop:.08,
+  note:"360 varies widely with form and size. These values are for 1/4 in flat stock. Rod can differ a lot.",
+  src:[["National Bronze, C36000","https://nationalbronze.com/C36000_Free_Cutting_Brass.php"],["E-Z LOK, C36000 (modulus)","https://www.ezlok.com/brass-properties"]]},
+ {id:"464", group:"Brass", name:"464 naval brass", cond:"H02 half hard", E:100, YS:365, UTS:517, EL:20, HARD:{HRB:82,HB:135}, drop:.12,
+  src:[["Online Metals, 464","https://www.onlinemetals.com/en/product-guide/alloy/464"]]},
+ {id:"110", group:"Copper", name:"110 copper", cond:"H04 hard", E:117, YS:310, UTS:345, EL:12, HARD:{HRB:50}, drop:.3,
+  src:[["Copper Development Association, C11000","https://alloys.copper.org/alloy/C11000"]]},
+ {id:"182", group:"Copper", name:"182 chromium copper", cond:"TH04", E:117, YS:448, UTS:531, EL:16, HARD:{HRB:82}, drop:.24,
+  note:"These values are for 1/2 in rod, because no TH04 flat bar values were found.",
+  src:[["Copper Development Association, C18200","https://alloys.copper.org/alloy/C18200"]]},
+ {id:"ti64", group:"Titanium", name:"Ti-6Al-4V", cond:"annealed", E:113.8, YS:880, UTS:950, EL:14, HARD:{HRC:36,HB:334}, drop:.14,
+  src:[["ASM data sheet copy, Ti-6Al-4V annealed","https://www.aerospacemetals.com/wp-content/uploads/2023/07/Titanium-Ti-6Al-4V-Grade-5-Annealed.pdf"]]}
+];
+/* =================== END INSTRUCTOR SETTINGS =================== */
+</script>
+
+<header><div class="wrap">
+  <h1>Tensile Test Lab</h1>
+  <label aria-live="off">Alloy<select id="alloy"></select></label>
+  <div class="seg" role="group" aria-label="Units"><button data-u="us">ksi</button><button data-u="si">MPa</button></div>
+</div></header>
+
+<main class="wrap">
+ <div class="bench">
+  <form class="notes" id="form" novalidate>
+   <h2 id="sample"></h2>
+   <p class="hint" id="lead"></p>
+   <div class="field"><label for="iE">Young's modulus</label><input id="iE" inputmode="decimal" autocomplete="off"><span class="u" data-unit="E"></span></div>
+   <div class="field"><label for="iYS">Yield strength</label><input id="iYS" inputmode="decimal" autocomplete="off"><span class="u" data-unit="S"></span></div>
+   <div class="field"><label for="iUTS">Tensile strength (UTS)</label><input id="iUTS" inputmode="decimal" autocomplete="off"><span class="u" data-unit="S"></span></div>
+   <div class="field"><label for="iHARD">Hardness</label><input id="iHARD" inputmode="decimal" autocomplete="off"><select id="scale" aria-label="Hardness scale"></select></div>
+   <div class="field"><label for="iEL" id="lEL"></label><input id="iEL" inputmode="decimal" autocomplete="off"><span class="u">%</span></div>
+   <label class="wide">Your source<input id="iSRC" autocomplete="off" placeholder="Site, data sheet or book"></label>
+   <div id="msg" role="status" aria-live="polite"></div>
+   <button class="go" id="pull">Pull a coupon</button>
+   <p class="hint" id="count"></p>
+  </form>
+
+  <div class="rig">
+   <svg viewBox="0 0 170 330" role="img" aria-label="Test machine pulling a flat coupon">
+    <rect x="22" y="14" width="13" height="296" fill="#8ba19a"/><rect x="135" y="14" width="13" height="296" fill="#8ba19a"/>
+    <rect x="8" y="4" width="154" height="20" rx="2" fill="#2c5f57"/><rect x="4" y="300" width="162" height="26" rx="2" fill="#2c5f57"/>
+    <rect x="72" y="270" width="26" height="32" fill="#5d736c"/><rect x="60" y="222" width="50" height="50" rx="2" fill="#1d443e"/>
+    <path id="low" fill="#c9d3dc" stroke="#5c6b75"/>
+    <g id="top"><rect x="14" y="58" width="142" height="22" rx="2" fill="#2c5f57"/><rect x="72" y="78" width="26" height="20" fill="#5d736c"/>
+     <rect x="60" y="96" width="50" height="50" rx="2" fill="#1d443e"/></g>
+    <path id="up" fill="#c9d3dc" stroke="#5c6b75"/>
+   </svg>
+   <div class="read" aria-live="off"><span>Force</span><b id="rF"></b><span>Stress</span><b id="rS"></b><span>Strain</span><b id="rE"></b></div>
+   <p class="hint" id="phase" aria-live="polite"></p>
+  </div>
+
+  <div class="plotCell">
+   <div class="plotHead"><h2 id="plotTitle">Stress-strain curve</h2>
+    <div class="seg" role="group" aria-label="Chart range"><button data-z="full">Full curve</button><button data-z="yield">Yield region</button></div></div>
+   <div class="plot"><svg id="plot" viewBox="0 0 760 440" role="img" aria-label="Engineering stress against strain. The same results are in the coupon table."></svg><div class="tip" id="tip"></div></div>
+   <div class="key" id="key" aria-live="off"></div>
+   <div class="acts"><button class="quiet" id="exGo" type="button">Show a random example</button><button class="quiet" id="exEnd" type="button" hidden>Back to your test</button></div>
+   <div id="ex" hidden>
+    <h2 id="exTitle"></h2>
+    <p id="exLead"></p>
+    <p id="exSay" role="status"></p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Example bar table"><table id="exTbl"></table></div>
+   </div>
+  </div>
+ </div>
+
+ <section class="cmp" id="cmp" hidden>
+  <h2>Your numbers against published values</h2>
+  <p id="cmpIntro"></p>
+  <div id="strips"></div>
+  <p id="note"></p>
+  <p id="hb"></p>
+  <h2 style="margin-top:26px">Coupon results</h2>
+  <p class="hint">Simulated. Each coupon varies a little around the numbers you entered, as real coupons from one bar would.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Coupon results table"><table id="tbl"></table></div>
+  <p>Published values from: <span id="src"></span></p>
+  <div class="acts"><button class="quiet" id="csv">Download results (CSV)</button><button class="quiet" id="print">Print</button><button class="quiet" id="clear">Clear this alloy</button></div>
+ </section>
+
+ <details><summary>How this simulator works</summary>
+  <p>The curve is calculated from your numbers, not recorded from a real test. It rises along Young's modulus, passes through your yield strength at 0.2% offset, peaks at your tensile strength, then falls as the coupon necks and breaks. Hardness doesn't shape the curve. It is compared separately.</p>
+  <p>A random example shifts modulus by up to <span id="hE"></span>%, yield <span id="hY"></span>%, tensile strength <span id="hU"></span>% and elongation <span id="hL"></span>% in either direction. The shifts are exaggerated for teaching and are not saved with your results.</p>
+  <p>The strain at the peak comes from a power-law hardening model. If you leave elongation blank, the published value, where there is one, sets where the coupon breaks. The shape after the peak is illustrative.</p>
+  <p id="how"></p>
+  <p>Published values are typical figures for one condition, not guaranteed minimums. Don't use this page to design parts.</p>
+ </details>
+</main>
+<footer class="wrap"><a href="index.html">← Back to Visualizations</a></footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id), KSI=6.894757, PROPS=["E","YS","UTS","HARD"];
+const NAMES={E:"Young's modulus",YS:"Yield strength",UTS:"Tensile strength",HARD:"Hardness"};
+// a11y.js derives aria-pressed from the "active" class, so set both
+const press=(b,on)=>{b.classList.toggle("active",on);b.setAttribute("aria-pressed",on)};
+const STORE="tensile-lab-v1";
+let S={unit:"us",alloy:"1018",zoom:"full",data:{}};
+try{const o=JSON.parse(localStorage.getItem(STORE)); if(o&&o.data){if(!ALLOYS.some(a=>a.id===o.alloy))o.alloy=S.alloy;S=Object.assign(S,o);ALLOYS.forEach(a=>{const d=S.data[a.id];if(d&&!(d.scale in a.HARD)){d.scale=Object.keys(a.HARD)[0];d.runs=[]}})}}catch(e){}
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
+const A=()=>ALLOYS.find(a=>a.id===S.alloy);
+const D=()=>S.data[S.alloy]||(S.data[S.alloy]={inp:{},scale:Object.keys(A().HARD)[0],source:"",runs:[]});
+const label=a=>a.name+(a.cond?", "+a.cond:"");
+const pubCurve=()=>{const a=A();return a.YS&&a.UTS&&a.EL?getCurve(a,a.drop):null};   // null when the source is incomplete
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- units: everything is stored in SI ---------- */
+const us=()=>S.unit==="us", fac=p=>us()&&p!=="HARD"&&p!=="EL"?KSI:1;
+const unit=p=>p==="E"?(us()?"Msi":"GPa"):p==="HARD"?D().scale:p==="EL"?"%":(us()?"ksi":"MPa");
+const show=(p,v)=>{const x=v/fac(p);return p==="E"?x.toFixed(1):p==="HARD"?x.toFixed(0):p==="EL"?x.toFixed(1):us()?x.toFixed(1):x.toFixed(0)};
+const areaMM2=SETTINGS.coupon.widthIn*SETTINGS.coupon.thickIn*645.16;
+const force=s=>{const N=s*areaMM2;return us()?Math.round(N/4.44822).toLocaleString("en-US")+" lbf":(N/1000).toFixed(2)+" kN"};
+
+/* ---------- curve model ----------
+   True stress = K * (plastic strain)^m. For this law the engineering curve peaks near plastic strain = m,
+   so m follows from the UTS/yield ratio. A few passes correct K and m until the curve's own
+   0.2% offset yield and peak match the requested values. */
+function solve(E,ys,uts){           // E, ys, uts in MPa
+  const at=(K,m,ep)=>{const st=K*Math.pow(ep,m),e=st/E+ep;return{s:st*Math.exp(-e),e:Math.exp(e)-1}};
+  let ty=ys,tu=uts,K,m;
+  for(let i=0;i<12;i++){
+    const r=Math.max(tu/ty,1.0005);let lo=.0055,hi=1.2;
+    for(let j=0;j<60;j++){m=(lo+hi)/2;Math.pow(m/(Math.E*.002),m)<r?lo=m:hi=m}
+    K=ty/Math.pow(.002,m);
+    const mm=measure(E,K,m,at);ty*=ys/mm.ys;tu*=uts/mm.uts;
+  }
+  return{K,m,at};
+}
+function measure(E,K,m,at){
+  let lo=1e-6,hi=.02;               // plastic strain where the 0.2% offset line meets the curve
+  for(let j=0;j<50;j++){const p=(lo+hi)/2,q=at(K,m,p);q.e-q.s/E<.002?lo=p:hi=p}
+  let uts=0,eu=0;for(let p=m*.5;p<m*1.1;p+=m/400){const q=at(K,m,p);if(q.s>uts){uts=q.s;eu=q.e}}
+  return{ys:at(K,m,lo).s,uts,eu};
+}
+function curve(v,drop){             // v: E GPa, YS, UTS MPa, EL %
+  const E=v.E*1000,{K,m,at}=solve(E,v.YS,v.UTS),q=measure(E,K,m,at),pts=[{e:0,s:0}];
+  // If the model would neck later than the entered elongation allows, compress the strain after yield
+  // so the coupon still breaks at that elongation. Stresses are unchanged.
+  const ey=.002+q.ys/E,want=Math.max(.8*v.EL/100+q.uts/E,ey*1.1);
+  if(q.eu>want){const kx=(want-ey)/(q.eu-ey);q.fix=e=>e>ey?ey+(e-ey)*kx:e}else q.fix=e=>e;
+  const sy=K*Math.pow(.002,m);
+  for(let i=1;i<=90;i++)pts.push(at(K,m,Math.pow(sy*i/90/K,1/m)));
+  for(let i=1;i<=150;i++){const p=.002+(m-.002)*Math.pow(i/150,1.6),z=at(K,m,p);if(z.e<q.eu)pts.push(z)}
+  pts.push({e:q.eu,s:q.uts});
+  pts.forEach(p=>{p.e=q.fix(p.e)});q.eu=q.fix(q.eu);
+  const ef=Math.max(v.EL/100+q.uts*(1-drop)/E,q.eu*1.01),peak=pts.length-1;
+  for(let i=1;i<=70;i++){const t=i/70;pts.push({e:q.eu+(ef-q.eu)*t,s:q.uts*(1-drop*Math.pow(t,2))})}
+  // values "read" from the curve, as a student would
+  const lin=pts.filter(p=>p.s>.05*v.YS&&p.s<.2*v.YS);let a=0,b=0;lin.forEach(p=>{a+=p.e*p.s;b+=p.e*p.e});
+  return{pts,peak,ys:q.ys,uts:q.uts,eu:q.eu,ef,Efit:a/b,EL:(ef-q.uts*(1-drop)/E)*100};
+}
+const cache=new Map();
+const getCurve=(v,drop)=>{const k=[v.E,v.YS,v.UTS,v.EL,drop].join();if(!cache.has(k))cache.set(k,curve(v,drop));return cache.get(k)};
+const gauss=()=>{let g;do{g=Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random())}while(Math.abs(g)>2.5);return g};
+
+/* ---------- form ---------- */
+function parse(id){const t=$(id).value.trim().replace(/,/g,"");if(!t)return null;const n=Number(t);return Number.isFinite(n)&&n>0?n:NaN}
+function readForm(){const d=D();for(const p of ["E","YS","UTS","HARD","EL"]){const n=parse("i"+p);d.inp[p]=n==null?null:Number.isNaN(n)?NaN:n*fac(p)}d.source=$("iSRC").value;d.scale=$("scale").value}
+function check(){
+  const v=D().inp,out=[];let ok=true;
+  const bad=PROPS.concat("EL").filter(p=>Number.isNaN(v[p]));
+  if(bad.length){ok=false;out.push(["bad","Use a positive number for "+bad.map(p=>(NAMES[p]||"Elongation").replace("Young","young").toLowerCase().replace("young","Young")).join(", ")+"."])}
+  if(PROPS.some(p=>v[p]==null)||(v.EL==null&&A().EL==null))ok=false;
+  if(v.YS>0&&v.UTS>0&&v.UTS<v.YS*1.005){ok=false;out.push(["bad","Tensile strength must be higher than yield strength. Check that you haven't swapped them."])}
+  if(v.E>0&&(v.E<30||v.E>450)){ok=false;out.push(["bad",us()?"That modulus is out of range for a metal. Enter it in Msi: 29,000 ksi is 29 Msi.":"That modulus is out of range for a metal. Enter it in GPa: 200,000 MPa is 200 GPa."])}
+  for(const p of ["YS","UTS"])if(v[p]>0&&(v[p]<15||v[p]>3500)){ok=false;out.push(["bad",NAMES[p]+" is out of range. Enter it in "+unit(p)+", or switch units at the top."])}
+  if(v.EL>90){ok=false;out.push(["bad","Elongation should be a percentage below 90."])}
+  if(v.HARD>0&&v.HARD>(D().scale==="HB"?750:D().scale==="HRC"?70:100)){ok=false;out.push(["bad","That hardness is off the "+D().scale+" scale. Check which scale your source uses."])}
+  $("msg").innerHTML=out.map(o=>`<p class="msg ${o[0]}">${o[1]}</p>`).join("");
+  return ok;
+}
+function fillForm(){
+  const a=A(),d=D();$("sample").textContent=label(a);
+  $("lead").textContent="Enter the values you found in your research. "+(a.cond?"Look for this exact condition.":"Take them all from one condition, and name it with your source.");
+  $("lEL").textContent=a.EL==null?"Elongation":"Elongation (optional)";
+  $("scale").innerHTML=Object.keys(a.HARD).map(k=>`<option>${k}</option>`).join("");$("scale").value=d.scale;
+  for(const p of ["E","YS","UTS","HARD","EL"]){const v=d.inp[p];$("i"+p).value=v==null||Number.isNaN(v)?"":String(+(v/fac(p)).toFixed(p==="E"?2:us()&&p!=="HARD"&&p!=="EL"?2:1))}
+  $("iSRC").value=d.source;
+  document.querySelectorAll("[data-unit]").forEach(n=>n.textContent=n.dataset.unit==="E"?unit("E"):unit("YS"));
+  document.querySelectorAll("[data-u]").forEach(b=>press(b,b.dataset.u===S.unit));
+}
+
+/* ---------- drawing ---------- */
+let anim=null,prog=1;                 // prog: 0..1 along the newest coupon's curve
+const NS="http://www.w3.org/2000/svg",L=62,T=14,B=392;
+let W=760,R=742;                     // chart width; narrower on phones so labels stay readable
+function nice(max,n){const r=max/n,p=Math.pow(10,Math.floor(Math.log10(r)));return[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=r)}
+let view=null;
+
+/* ---------- random example ----------
+   ex holds the example on screen, or null. It is never saved and never counts as a coupon. */
+let ex=null;
+const exBase=()=>{const a=A();return D().runs.length&&a.YS&&a.UTS&&a.EL?{E:a.E,YS:a.YS,UTS:a.UTS,EL:a.EL,drop:a.drop,name:label(a)}:{...SETTINGS.exampleMetal,name:""}};
+function exDraw(){
+  const b=ex?ex.base:exBase(),lim=SETTINGS.example,keys=["E","YS","UTS","EL"];let v,ch;
+  do{ch={};v={};keys.forEach(p=>{ch[p]=(Math.random()*2-1)*lim[p];v[p]=b[p]*(1+ch[p]/100)})}
+  while(v.UTS<v.YS*1.03||!["YS","UTS","EL"].some(p=>Math.abs(ch[p])>lim[p]*.6));   // a possible metal, with a visible change
+  if(!ex)ex={base:b,runs:[],n:0};
+  ex.n++;ex.ch=ch;ex.runs.push(v);if(ex.runs.length>4)ex.runs.shift();
+}
+const EFFECT={E:["Starts steeper","Starts less steep"],YS:["Bends over at a higher stress","Bends over at a lower stress"],UTS:["Peaks higher","Peaks lower"],EL:["Stretches further before breaking","Breaks sooner"]};
+function drawExample(){
+  $("ex").hidden=$("exEnd").hidden=!ex;$("exGo").disabled=!!anim;$("exGo").textContent=ex?"Show another example":"Show a random example";
+  $("exEnd").textContent=D().runs.length?"Back to your test":"Close example";
+  if(!ex)return;
+  const b=ex.base,v=ex.runs[ex.runs.length-1],keys=["E","YS","UTS","EL"],nm=p=>NAMES[p]||"Elongation",pc=x=>(x>=0?"+":"−")+Math.abs(x).toFixed(1)+"%";
+  $("exTitle").textContent="Random example "+ex.n;
+  $("exLead").textContent=(b.name?`Suppose another bar of ${b.name} came from a different batch. `:"This uses a made-up metal, so it doesn't give away any published values. ")+
+    "Each property has shifted at random from the typical bar. This is an example, not your data.";
+  const top=keys.slice().sort((p,q)=>Math.abs(ex.ch[q])-Math.abs(ex.ch[p]))[0];
+  $("exSay").textContent=`The biggest shift is ${nm(top).replace(/^(Yield|Tensile|Elong)/,x=>x.toLowerCase())}, ${pc(ex.ch[top])}: the curve ${EFFECT[top][ex.ch[top]>0?0:1].replace(/^./,x=>x.toLowerCase())}.`+(top==="E"?" Choose Yield region to see it.":"");
+  $("exTbl").innerHTML=`<caption class="sr-only">How this random bar differs from the typical bar, and what each change does to the curve</caption><thead><tr><th scope="col">Property</th><th scope="col">Typical bar</th><th scope="col">This bar</th><th scope="col">Change</th><th scope="col">Effect on the curve</th></tr></thead><tbody>`+
+    keys.map(p=>`<tr><th scope="row">${nm(p)} (${unit(p)})</th><td>${show(p,b[p])}</td><td>${show(p,v[p])}</td><td>${pc(ex.ch[p])}</td><td>${Math.abs(ex.ch[p])<1?"Too small to notice":EFFECT[p][ex.ch[p]>0?0:1]+(p==="E"?" (see Yield region)":"")}</td></tr>`).join("")+"</tbody>";
+}
+function drawPlot(){
+  W=$("plot").clientWidth<520?430:760;R=W-18;$("plot").setAttribute("viewBox",`0 0 ${W} 440`);
+  const a=A(),d=D(),runs=ex?ex.runs.map(r=>getCurve(r,ex.base.drop)):d.runs.map(r=>getCurve(r,a.drop)),pub=ex?getCurve(ex.base,ex.base.drop):pubCurve(),shown=runs.length&&!anim;
+  const all=runs.concat(shown&&pub?[pub]:[]);
+  let xm=.2,ym=500;
+  if(all.length){ym=Math.max(...all.map(c=>c.uts))*1.1;xm=S.zoom==="yield"?Math.max(...all.map(c=>c.ys/c.Efit))*1.0+.007:Math.max(...all.map(c=>c.ef))*1.06}
+  if(ex){                             // fixed axes, so curves can be compared from one example to the next
+    const q=SETTINGS.example,b=ex.base,hi=k=>1+q[k]/100;
+    ym=b.UTS*hi("UTS")*1.1;xm=S.zoom==="yield"?b.YS*hi("YS")/(b.E*1000*(2-hi("E")))+.007:(b.EL/100*hi("EL")+b.UTS/(b.E*1000))*1.08;
+  }
+  const yf=fac("YS"),X=e=>L+(R-L)*e/xm,Y=s=>B-(B-T)*s/ym;view={X,Y,xm,ym,runs,pub,shown};
+  let h=`<defs><clipPath id="cp"><rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"/></clipPath></defs>`;
+  const ys=nice(ym/yf,6),xs=nice(xm*100,W<500?4:7);
+  for(let i=0;i*ys<=ym/yf;i++){const y=Y(i*ys*yf);h+=`<path d="M${L} ${y}H${R}" stroke="#d3e2d9"/><text x="${L-9}" y="${y+5}" text-anchor="end">${+(i*ys).toFixed(2)}</text>`}
+  for(let i=0;i*xs<=xm*100+1e-9;i++){const x=X(i*xs/100);h+=`<path d="M${x} ${T}V${B}" stroke="#d3e2d9"/><text x="${x}" y="${B+20}" text-anchor="middle">${+(i*xs).toFixed(2)}</text>`}
+  h+=`<path d="M${L} ${T}V${B}H${R}" fill="none" stroke="#4b5c55"/><text x="${(L+R)/2}" y="432" text-anchor="middle">Strain (%)</text><text transform="translate(15 ${(T+B)/2}) rotate(-90)" text-anchor="middle">Stress (${unit("YS")})</text>`;
+  const path=(c,n)=>"M"+c.pts.slice(0,n).map(p=>X(p.e).toFixed(1)+" "+Y(p.s).toFixed(1)).join("L");
+  h+=`<g clip-path="url(#cp)" fill="none" stroke-linejoin="round">`;
+  if(shown&&pub)h+=`<path d="${path(pub)}" stroke="#b4540a" stroke-width="2" stroke-dasharray="8 5"/>`;
+  runs.forEach((c,i)=>{const last=i===runs.length-1;h+=`<path ${last?'id="live"':""} d="${path(c,last&&anim?Math.max(2,Math.ceil(prog*c.pts.length)):undefined)}" stroke="${last?"#1d4fc4":"#6e8bd0"}" stroke-width="${last?3:2}"/>`});
+  const c=runs[runs.length-1];
+  if(shown&&S.zoom==="yield"){const e2=.002+c.ys*1.12/c.Efit;h+=`<path d="M${X(.002)} ${Y(0)}L${X(e2)} ${Y((e2-.002)*c.Efit)}" stroke="#17231f" stroke-width="2" stroke-dasharray="2 4"/>`}
+  h+=`</g>`;
+  if(shown){
+    const dot=(e,s,t,dx,dy,an)=>{const x=X(e),y=Y(s);return x>R?"":`<circle cx="${x}" cy="${y}" r="5" fill="#1d4fc4" stroke="#fbfdfb" stroke-width="2"/><text x="${x+dx}" y="${y+dy}" text-anchor="${an}" class="lab">${t}</text>`};
+    h+=dot(.002+c.ys/c.Efit,c.ys,"Yield (0.2% offset)",10,22,"start");
+    if(S.zoom==="full"){h+=dot(c.eu,c.uts,"Tensile strength",0,-12,X(c.eu)<L+70?"start":"middle");const f=c.pts[c.pts.length-1];h+=dot(f.e,f.s,"Fracture",-6,24,"end")}
+  }
+  if(!all.length)h+=`<text x="${(L+R)/2}" y="${(T+B)/2}" text-anchor="middle" class="lab" style="font-size:18px">${W<500?"Pull a coupon to draw the curve.":"Enter your numbers and pull a coupon to draw the curve."}</text>`;
+  h+=`<path id="cross" stroke="#17231f" stroke-width="1" fill="none"/>`;
+  $("plot").setAttribute("aria-label",ex?`Random example ${ex.n}. This bar yields at ${show("YS",c.ys)}, peaks at ${show("UTS",c.uts)} ${unit("UTS")} and breaks at ${c.EL.toFixed(1)}% elongation. The typical bar yields at ${show("YS",pub.ys)}, peaks at ${show("UTS",pub.uts)} ${unit("UTS")} and breaks at ${pub.EL.toFixed(1)}%.`:shown?`Stress-strain curve for ${label(a)}. Your latest coupon yields at ${show("YS",runs[runs.length-1].ys)} ${unit("YS")}, peaks at ${show("UTS",runs[runs.length-1].uts)} ${unit("UTS")} and breaks at ${runs[runs.length-1].EL.toFixed(1)}% elongation.${pub?` The published curve yields at ${show("YS",a.YS)} and peaks at ${show("UTS",a.UTS)} ${unit("UTS")}.`:""}`:"Stress-strain chart. The curve appears after you pull a coupon.");
+  $("plot").innerHTML=`<style>#plot text{font:15px Barlow,"Segoe UI",sans-serif;fill:#4b5c55}#plot .lab{fill:#17231f;font-weight:500;paint-order:stroke;stroke:#fbfdfb;stroke-width:4px}</style>`+h;
+  $("key").innerHTML=all.length?`<span><i></i>${ex?"This random bar":"Your latest coupon"}</span>`+(runs.length>1?`<span><i class="old"></i>${ex?"Earlier examples":"Earlier coupons"}</span>`:"")+(shown&&pub?`<span><i class="pub"></i>${ex?"Typical bar":"Published values"}</span>`:"")+(shown&&S.zoom==="yield"?`<span><i class="off"></i>0.2% offset line</span>`:"")+(shown&&!pub?"<span>No published curve: the source lists no strength values.</span>":""):"";
+  document.querySelectorAll("[data-z]").forEach(b=>press(b,b.dataset.z===S.zoom));
+  const ti=ex?"Example curve":"Stress-strain curve";if($("plotTitle").textContent!==ti)$("plotTitle").textContent=ti;
+  drawExample();
+}
+function drawRig(){
+  const d=D(),r=d.runs[d.runs.length-1],c=ex?getCurve(ex.runs[ex.runs.length-1],ex.base.drop):r&&getCurve(r,A().drop);
+  let e=0,s=0,neck=0,broke=false,ph="Ready";
+  if(c){const i=Math.min(c.pts.length-1,Math.floor(prog*(c.pts.length-1)));e=c.pts[i].e;s=c.pts[i].s;
+    neck=i>c.peak?(i-c.peak)/(c.pts.length-1-c.peak):0;broke=prog>=1;
+    ph=broke?(ex?"Example bar, fractured":"Fractured"):neck>0?"Necking":s<c.ys*.75&&e<.002+c.ys/c.Efit?"Elastic":s<c.ys?"Yielding":"Strain hardening"}
+  // the crosshead moves with strain, capped so it stays below the top beam
+  const dy=-Math.min(e,.58)*76*.6-(broke?7:0),top=146+dy,bot=222,g1=top+14,g2=bot-14,mid=(g1+g2)/2,w=9-Math.min(2.2,e*4),n=w*(1-.5*neck),gap=broke?3.5:0;
+  $("top").setAttribute("transform",`translate(0 ${dy})`);
+  $("up").setAttribute("d",`M68 ${top-8}H102V${top+2}Q${85+w} ${g1-4} ${85+w} ${g1}Q${85+w} ${mid-14} ${85+n} ${mid-gap}H${85-n}Q${85-w} ${mid-14} ${85-w} ${g1}Q${85-w} ${g1-4} 68 ${top+2}Z`);
+  $("low").setAttribute("d",`M68 ${bot+8}H102V${bot-2}Q${85+w} ${g2+4} ${85+w} ${g2}Q${85+w} ${mid+14} ${85+n} ${mid+gap}H${85-n}Q${85-w} ${mid+14} ${85-w} ${g2}Q${85-w} ${g2+4} 68 ${bot-2}Z`);
+  $("up").setAttribute("stroke-width",broke?1:.6);$("low").setAttribute("stroke-width",broke?1:.6);
+  $("rF").textContent=broke?force(0):force(s);$("rS").textContent=(broke?show("YS",0):show("YS",s))+" "+unit("YS");$("rE").textContent=(e*100).toFixed(2)+"%";if($("phase").textContent!==ph)$("phase").textContent=ph;
+}
+
+/* ---------- comparison ---------- */
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length, sd=a=>{const m=mean(a);return a.length<2?null:Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1))};
+const pubVal=p=>p==="HARD"?A().HARD[D().scale]:A()[p];
+function runVals(r){const c=getCurve(r,A().drop);return{E:c.Efit/1000,YS:c.ys,UTS:c.uts,HARD:r.HARD,EL:c.EL}}
+function advise(p,x,lim){
+  const a=Math.abs(x);
+  if(a<=lim)return["ok","✓ Within normal spread",""];
+  const lead=a<=2*lim?["warn","! Outside normal spread"]:["far","✕ Far from published"];
+  const why=p==="E"?"Modulus barely changes with heat treatment or cold work, so check your units and alloy first.":p==="HARD"?"Check that your source uses the same hardness scale and condition.":"Check that your source is for "+(A().cond||"the same condition")+" and a similar shape and size.";
+  return[...lead,why];
+}
+function drawCompare(){
+  const d=D(),on=d.runs.length>0&&!anim;$("cmp").hidden=!on;if(!on)return;
+  const a=A(),used=d.used,rv=d.runs.map(runVals),lims=SETTINGS.limits,span=30,known=PROPS.filter(p=>pubVal(p)!=null);let good=0;
+  const SW=innerWidth<=640?340:600,mid=SW/2,px=x=>mid+Math.max(-span,Math.min(span,x))/span*(mid-30);
+  $("strips").innerHTML=PROPS.map(p=>{
+    const P=pubVal(p),mine=used[p];
+    if(P==null)return `<div class="strip"><div><b>${NAMES[p]}</b></div><div class="hint">No published value in the source, so there is nothing to compare.</div><div class="v">You ${show(p,mine)} ${unit(p)}</div></div>`;
+    const diff=Math.round((mine/P-1)*1000)/10||0,lim=lims[p],[k,t,why]=advise(p,diff,lim);if(k==="ok")good++;
+    const off=Math.abs(diff)>span,txt=(diff>=0?"+":"")+diff.toFixed(1)+"%";
+    let g=`<rect x="${px(-lim)}" y="14" width="${px(lim)-px(-lim)}" height="24" fill="#cfe3d6"/><path d="M30 26H${SW-30}" stroke="#b5c6bd"/><path d="M${mid} 9V43" stroke="#b4540a" stroke-width="3"/>`;
+    rv.forEach(r=>{g+=`<circle cx="${px((r[p]/P-1)*100)}" cy="26" r="4" fill="#6e8bd0" stroke="#fbfdfb"><title>Coupon: ${show(p,r[p])} ${unit(p)}</title></circle>`});
+    const x=px(diff);g+=off?`<path d="${diff>0?`M${x-8} 17l14 9-14 9z`:`M${x+8} 17l-14 9 14 9z`}" fill="#1d4fc4"/>`:`<path d="M${x} 16l9 10-9 10-9-10z" fill="#1d4fc4" stroke="#fbfdfb" stroke-width="2"><title>You: ${txt}</title></path>`;
+    g+=[-30,-15,0,15,30].map(q=>`<text x="${px(q)}" y="56" text-anchor="middle" font-size="13" fill="#4b5c55">${q?(q>0?"+":"")+q+"%":"Published"}</text>`).join("");
+    return `<div class="strip"><div><b>${NAMES[p]}</b><br><span class="hint">Normal spread ±${lim}%</span></div>
+      <svg viewBox="0 0 ${SW} 60" role="img" aria-label="${NAMES[p]}: yours is ${txt} from published">${g}</svg>
+      <div class="v">You ${show(p,mine)}, published ${show(p,P)} ${unit(p)}<br><span class="state ${k}">${t}</span> (${txt})${why?`<br><span class="hint">${why}</span>`:""}</div></div>`}).join("");
+  const W4=["None","One","Two","Three","Four"],n=known.length;
+  $("cmpIntro").textContent=(n<4?`The source publishes ${W4[n].toLowerCase()} of these four properties for ${label(a)}. `:"")+
+    (n===1?`Your ${NAMES[known[0]].replace(/^[YTH](?!oung)/,c=>c.toLowerCase())} is ${good?"":"not "}within normal manufacturing spread of it.`
+          :`${good===n?"All":W4[good]} of your ${W4[n].toLowerCase()} ${n<4?"comparable ":""}values ${good===1?"falls":"fall"} within normal manufacturing spread of the published values for ${label(a)}.`)+
+    " The blue diamond is your number, the pale dots are your coupons, and the orange line is the published value.";
+  $("note").textContent=a.note?"About these published values: "+a.note:"";
+  $("hb").textContent=a.steel&&d.usedScale==="HB"?`Cross-check: for plain carbon steel, tensile strength in MPa is about 3.45 × Brinell hardness. Your hardness predicts about ${show("UTS",3.45*used.HARD)} ${unit("UTS")}, and you entered ${show("UTS",used.UTS)} ${unit("UTS")}.`:"";
+  const cols=["E","YS","UTS","EL","HARD"],row=(n,f,cl="")=>`<tr class="${cl}"><th scope="row">${n}</th>${cols.map(f).join("")}</tr>`;
+  $("tbl").innerHTML=`<caption class="sr-only">Results for each simulated coupon, with the average and the published values</caption><thead><tr><th scope="col">Coupon</th>${cols.map(p=>`<th scope="col">${NAMES[p]||"Elongation"} (${unit(p)})</th>`).join("")}<th scope="col">Peak force</th></tr></thead><tbody>`+
+   rv.map((r,i)=>row(i+1,p=>`<td>${show(p,r[p])}</td>`).replace("</tr>",`<td>${force(r.UTS)}</td></tr>`)).join("")+
+   row("Average",p=>`<td>${show(p,mean(rv.map(r=>r[p])))}</td>`,"sum").replace("</tr>",`<td>${force(mean(rv.map(r=>r.UTS)))}</td></tr>`)+
+   (rv.length>1?row("Standard deviation",p=>`<td>${(sd(rv.map(r=>r[p]))/fac(p)).toFixed(p==="E"?2:1)}</td>`).replace("</tr>","<td></td></tr>"):"")+
+   row("Published",p=>{const P=p==="EL"?a.EL:pubVal(p);return `<td>${P==null?"not listed":show(p,P)}</td>`}).replace("</tr>",`<td>${a.UTS==null?"not listed":force(a.UTS)}</td></tr>`)+"</tbody>";
+  $("src").innerHTML=a.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(", ");
+}
+function buttons(){
+  const d=D(),ok=check(),full=d.runs.length>=SETTINGS.maxCoupons;
+  $("pull").disabled=!!anim||!ok||full;$("pull").textContent=anim?"Pulling…":d.runs.length?"Pull another coupon":"Pull a coupon";
+  $("count").textContent=full?"All "+SETTINGS.maxCoupons+" coupons are used. Change a number to start a new set.":d.runs.length?d.runs.length+" of "+SETTINGS.maxCoupons+" coupons pulled.":ok?"":(A().EL==null?"Fill in all five values to start.":"Fill in the first four values to start.")+" Published values appear after your first test.";
+}
+function refresh(){buttons();drawPlot();drawRig();drawCompare()}
+function stop(){ex=null;if(anim){cancelAnimationFrame(anim);anim=null}prog=1}
+
+/* ---------- actions ---------- */
+$("form").addEventListener("submit",ev=>{
+  ev.preventDefault();readForm();const d=D(),a=A();
+  if(anim||!check()||d.runs.length>=SETTINGS.maxCoupons)return;
+  const v=d.inp,k=SETTINGS.scatter,j=(x,p)=>x*(1+gauss()*k[p]/100);
+  d.used={E:v.E,YS:v.YS,UTS:v.UTS,HARD:v.HARD};d.usedScale=d.scale;
+  const r={E:j(v.E,"E"),YS:j(v.YS,"YS"),UTS:j(v.UTS,"UTS"),EL:j(v.EL||a.EL,"EL"),HARD:j(v.HARD,"HARD")};
+  r.UTS=Math.max(r.UTS,r.YS*1.004);ex=null;d.runs.push(r);save();options();
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){prog=1;refresh();return}
+  prog=0;const t0=performance.now(),dur=5500;
+  const step=t=>{prog=Math.min(1,(t-t0)/dur);if(prog>=1){anim=null;refresh();return}
+    const c=getCurve(r,a.drop),{X,Y}=view,n=Math.max(2,Math.ceil(prog*c.pts.length)),el=$("live");
+    if(el)el.setAttribute("d","M"+c.pts.slice(0,n).map(p=>X(p.e).toFixed(1)+" "+Y(p.s).toFixed(1)).join("L"));
+    drawRig();anim=requestAnimationFrame(step)};
+  anim=requestAnimationFrame(step);refresh();
+});
+$("form").addEventListener("input",ev=>{
+  readForm();const d=D();
+  if(ev.target.id!=="iSRC"&&(d.runs.length||ex)){stop();d.runs=[];options();drawPlot();drawRig();drawCompare()}
+  buttons();save();
+});
+$("alloy").addEventListener("change",e=>{stop();S.alloy=e.target.value;fillForm();refresh();save()});
+document.querySelectorAll("[data-u]").forEach(b=>b.addEventListener("click",()=>{S.unit=b.dataset.u;fillForm();refresh();save()}));
+document.querySelectorAll("[data-z]").forEach(b=>b.addEventListener("click",()=>{S.zoom=b.dataset.z;drawPlot();save()}));
+$("clear").addEventListener("click",()=>{stop();delete S.data[S.alloy];options();fillForm();refresh();save()});
+$("exGo").addEventListener("click",()=>{if(anim)return;exDraw();drawPlot();drawRig()});
+$("exEnd").addEventListener("click",()=>{ex=null;drawPlot();drawRig();$("exGo").focus()});
+$("print").addEventListener("click",()=>window.print());
+$("csv").addEventListener("click",()=>{
+  const a=A(),d=D(),q=x=>{let s=String(x);if(/^[=+@-]/.test(s)&&Number.isNaN(Number(s)))s="'"+s;return`"${s.replace(/"/g,'""')}"`},rows=[];
+  rows.push(["Tensile Test Lab (simulated results)"],["Alloy",label(a)],["Student source",d.source],[],["Property","Unit","Your value","Published","Difference (%)"]);
+  PROPS.forEach(p=>rows.push([NAMES[p],unit(p),show(p,d.used[p]),...(pubVal(p)==null?["not listed",""]:[show(p,pubVal(p)),(Math.round((d.used[p]/pubVal(p)-1)*1000)/10||0).toFixed(1)])]));
+  rows.push([],["Coupon","Modulus "+unit("E"),"Yield "+unit("YS"),"Tensile "+unit("UTS"),"Elongation %","Hardness "+unit("HARD")]);
+  d.runs.map(runVals).forEach((r,i)=>rows.push([i+1,...["E","YS","UTS","EL","HARD"].map(p=>show(p,r[p]))]));
+  rows.push([],["Curve of coupon "+d.runs.length],["Strain (%)","Stress ("+unit("YS")+")"]);
+  getCurve(d.runs[d.runs.length-1],a.drop).pts.forEach(p=>rows.push([(p.e*100).toFixed(4),(p.s/fac("YS")).toFixed(2)]));
+  const u=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"})),l=document.createElement("a");
+  l.href=u;l.download="tensile-"+a.id+".csv";document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+});
+function hover(ev){
+  if(!view||!view.runs.length||anim)return;const b=$("plot").getBoundingClientRect(),k=W/b.width,mx=(ev.clientX-b.left)*k,e=(mx-L)/(R-L)*view.xm;
+  if(mx<L||mx>R)return leave();
+  const val=c=>{if(e>c.ef)return null;const i=c.pts.findIndex(p=>p.e>=e);if(i<1)return 0;const p=c.pts[i-1],q=c.pts[i];return p.s+(q.s-p.s)*(e-p.e)/(q.e-p.e||1)};
+  const y=val(view.runs[view.runs.length-1]),z=view.pub?val(view.pub):undefined,f=v=>v==null?"broken":show("YS",v)+" "+unit("YS");
+  $("cross").setAttribute("d",`M${mx} ${T}V${B}`);const t=$("tip");t.innerHTML=`Strain ${(e*100).toFixed(2)}%<br>${ex?"This bar":"Yours"}: ${f(y)}${view.pub?`<br>${ex?"Typical":"Published"}: `+f(z):""}`;
+  t.style.display="block";t.style.top="12px";const x=mx/k;t.style.left=Math.max(0,x>b.width*.6?x-t.offsetWidth-12:x+12)+"px";
+}
+function leave(){$("tip").style.display="none";const c=$("cross");if(c)c.removeAttribute("d")}
+$("plot").addEventListener("pointermove",hover);$("plot").addEventListener("pointerdown",hover);$("plot").addEventListener("pointerleave",leave);
+
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!anim)refresh()},150)});
+
+/* ---------- start ---------- */
+function options(){
+  const g={};ALLOYS.forEach(a=>(g[a.group]=g[a.group]||[]).push(a));
+  $("alloy").innerHTML=Object.entries(g).map(([n,l])=>`<optgroup label="${n}">${l.map(a=>`<option value="${a.id}">${label(a)}${S.data[a.id]&&S.data[a.id].runs.length?" (tested)":""}</option>`).join("")}</optgroup>`).join("");
+  $("alloy").value=S.alloy;
+}
+const k=SETTINGS.scatter,li=SETTINGS.limits;
+$("how").textContent=`Coupon-to-coupon scatter is a teaching assumption: about ${k.E}% for modulus, ${k.YS}% for yield, ${k.UTS}% for tensile strength and ${k.HARD}% for hardness (one standard deviation). The "normal spread" limits (±${li.E}%, ±${li.YS}%, ±${li.UTS}% and ±${li.HARD}%) are classroom guidelines set by your instructor, not limits from a standard. Your entries are saved only in this browser.`;
+[["hE","E"],["hY","YS"],["hU","UTS"],["hL","EL"]].forEach(([i,p])=>{$(i).textContent=SETTINGS.example[p]});
+options();fillForm();refresh();
+</script>
+</body>
+</html>
