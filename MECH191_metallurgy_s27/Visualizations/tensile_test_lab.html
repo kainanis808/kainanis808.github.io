@@ -23,8 +23,8 @@
 <style>
 :root{
   color-scheme:light;
-  --enamel:#2c5f57; --enamel-deep:#1d443e; --bench:#e3ebe6; --paper:#fbfdfb;
-  --grid:#d3e2d9; --ink:#17231f; --soft:#4b5c55; --line:#b5c6bd;
+  --enamel:#5a3d8c; --enamel-deep:#3c2566; --bench:#ebe6f3; --paper:#fdfcfe;
+  --grid:#e0d8ec; --ink:#201a2b; --soft:#574f66; --line:#c5b9d6;
   --you:#1d4fc4; --pub:#b4540a; --ok:#1c6b3a; --warn:#8a5a00; --far:#a8261c;
 }
 *{box-sizing:border-box}
@@ -56,7 +56,7 @@ header select{background:#fff;color:var(--ink);border:0;border-radius:3px;paddin
 .msg{margin:8px 0;padding-left:10px;border-left:3px solid var(--warn);font-size:.94rem}
 .msg.bad{border-color:var(--far)} .msg:empty{display:none}
 .go{width:100%;border:0;border-radius:3px;background:var(--you);color:#fff;font-weight:600;font-size:1.05rem;padding:12px;cursor:pointer}
-.go:disabled{background:#8fa09a;cursor:not-allowed}
+.go:disabled{background:#a096b0;cursor:not-allowed}
 .quiet{border:1px solid var(--soft);background:#fff;border-radius:3px;padding:8px 14px;cursor:pointer}
 .rig{background:var(--bench);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:10px}
 .rig svg{width:100%;max-width:170px;height:auto}
@@ -185,12 +185,12 @@ const ALLOYS = [
 
   <div class="rig">
    <svg viewBox="0 0 170 330" role="img" aria-label="Test machine pulling a flat coupon">
-    <rect x="22" y="14" width="13" height="296" fill="#8ba19a"/><rect x="135" y="14" width="13" height="296" fill="#8ba19a"/>
-    <rect x="8" y="4" width="154" height="20" rx="2" fill="#2c5f57"/><rect x="4" y="300" width="162" height="26" rx="2" fill="#2c5f57"/>
-    <rect x="72" y="270" width="26" height="32" fill="#5d736c"/><rect x="60" y="222" width="50" height="50" rx="2" fill="#1d443e"/>
+    <rect x="22" y="14" width="13" height="296" fill="#a194b5"/><rect x="135" y="14" width="13" height="296" fill="#a194b5"/>
+    <rect x="8" y="4" width="154" height="20" rx="2" fill="#5a3d8c"/><rect x="4" y="300" width="162" height="26" rx="2" fill="#5a3d8c"/>
+    <rect x="72" y="270" width="26" height="32" fill="#75678a"/><rect x="60" y="222" width="50" height="50" rx="2" fill="#3c2566"/>
     <path id="low" fill="#c9d3dc" stroke="#5c6b75"/>
-    <g id="top"><rect x="14" y="58" width="142" height="22" rx="2" fill="#2c5f57"/><rect x="72" y="78" width="26" height="20" fill="#5d736c"/>
-     <rect x="60" y="96" width="50" height="50" rx="2" fill="#1d443e"/></g>
+    <g id="top"><rect x="14" y="58" width="142" height="22" rx="2" fill="#5a3d8c"/><rect x="72" y="78" width="26" height="20" fill="#75678a"/>
+     <rect x="60" y="96" width="50" height="50" rx="2" fill="#3c2566"/></g>
     <path id="up" fill="#c9d3dc" stroke="#5c6b75"/>
    </svg>
    <div class="read" aria-live="off"><span>Force</span><b id="rF"></b><span>Stress</span><b id="rS"></b><span>Strain</span><b id="rE"></b></div>
@@ -372,25 +372,25 @@ function drawPlot(){
   const yf=fac("YS"),X=e=>L+(R-L)*e/xm,Y=s=>B-(B-T)*s/ym;view={X,Y,xm,ym,runs,pub,shown};
   let h=`<defs><clipPath id="cp"><rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"/></clipPath></defs>`;
   const ys=nice(ym/yf,6),xs=nice(xm*100,W<500?4:7);
-  for(let i=0;i*ys<=ym/yf;i++){const y=Y(i*ys*yf);h+=`<path d="M${L} ${y}H${R}" stroke="#d3e2d9"/><text x="${L-9}" y="${y+5}" text-anchor="end">${+(i*ys).toFixed(2)}</text>`}
-  for(let i=0;i*xs<=xm*100+1e-9;i++){const x=X(i*xs/100);h+=`<path d="M${x} ${T}V${B}" stroke="#d3e2d9"/><text x="${x}" y="${B+20}" text-anchor="middle">${+(i*xs).toFixed(2)}</text>`}
-  h+=`<path d="M${L} ${T}V${B}H${R}" fill="none" stroke="#4b5c55"/><text x="${(L+R)/2}" y="432" text-anchor="middle">Strain (%)</text><text transform="translate(15 ${(T+B)/2}) rotate(-90)" text-anchor="middle">Stress (${unit("YS")})</text>`;
+  for(let i=0;i*ys<=ym/yf;i++){const y=Y(i*ys*yf);h+=`<path d="M${L} ${y}H${R}" stroke="#e0d8ec"/><text x="${L-9}" y="${y+5}" text-anchor="end">${+(i*ys).toFixed(2)}</text>`}
+  for(let i=0;i*xs<=xm*100+1e-9;i++){const x=X(i*xs/100);h+=`<path d="M${x} ${T}V${B}" stroke="#e0d8ec"/><text x="${x}" y="${B+20}" text-anchor="middle">${+(i*xs).toFixed(2)}</text>`}
+  h+=`<path d="M${L} ${T}V${B}H${R}" fill="none" stroke="#574f66"/><text x="${(L+R)/2}" y="432" text-anchor="middle">Strain (%)</text><text transform="translate(15 ${(T+B)/2}) rotate(-90)" text-anchor="middle">Stress (${unit("YS")})</text>`;
   const path=(c,n)=>"M"+c.pts.slice(0,n).map(p=>X(p.e).toFixed(1)+" "+Y(p.s).toFixed(1)).join("L");
   h+=`<g clip-path="url(#cp)" fill="none" stroke-linejoin="round">`;
   if(shown&&pub)h+=`<path d="${path(pub)}" stroke="#b4540a" stroke-width="2" stroke-dasharray="8 5"/>`;
   runs.forEach((c,i)=>{const last=i===runs.length-1;h+=`<path ${last?'id="live"':""} d="${path(c,last&&anim?Math.max(2,Math.ceil(prog*c.pts.length)):undefined)}" stroke="${last?"#1d4fc4":"#6e8bd0"}" stroke-width="${last?3:2}"/>`});
   const c=runs[runs.length-1];
-  if(shown&&S.zoom==="yield"){const e2=.002+c.ys*1.12/c.Efit;h+=`<path d="M${X(.002)} ${Y(0)}L${X(e2)} ${Y((e2-.002)*c.Efit)}" stroke="#17231f" stroke-width="2" stroke-dasharray="2 4"/>`}
+  if(shown&&S.zoom==="yield"){const e2=.002+c.ys*1.12/c.Efit;h+=`<path d="M${X(.002)} ${Y(0)}L${X(e2)} ${Y((e2-.002)*c.Efit)}" stroke="#201a2b" stroke-width="2" stroke-dasharray="2 4"/>`}
   h+=`</g>`;
   if(shown){
-    const dot=(e,s,t,dx,dy,an)=>{const x=X(e),y=Y(s);return x>R?"":`<circle cx="${x}" cy="${y}" r="5" fill="#1d4fc4" stroke="#fbfdfb" stroke-width="2"/><text x="${x+dx}" y="${y+dy}" text-anchor="${an}" class="lab">${t}</text>`};
+    const dot=(e,s,t,dx,dy,an)=>{const x=X(e),y=Y(s);return x>R?"":`<circle cx="${x}" cy="${y}" r="5" fill="#1d4fc4" stroke="#fdfcfe" stroke-width="2"/><text x="${x+dx}" y="${y+dy}" text-anchor="${an}" class="lab">${t}</text>`};
     h+=dot(.002+c.ys/c.Efit,c.ys,"Yield (0.2% offset)",10,22,"start");
     if(S.zoom==="full"){h+=dot(c.eu,c.uts,"Tensile strength",0,-12,X(c.eu)<L+70?"start":"middle");const f=c.pts[c.pts.length-1];h+=dot(f.e,f.s,"Fracture",-6,24,"end")}
   }
   if(!all.length)h+=`<text x="${(L+R)/2}" y="${(T+B)/2}" text-anchor="middle" class="lab" style="font-size:18px">${W<500?"Pull a coupon to draw the curve.":"Enter your numbers and pull a coupon to draw the curve."}</text>`;
-  h+=`<path id="cross" stroke="#17231f" stroke-width="1" fill="none"/>`;
+  h+=`<path id="cross" stroke="#201a2b" stroke-width="1" fill="none"/>`;
   $("plot").setAttribute("aria-label",ex?`Random example ${ex.n}. This bar yields at ${show("YS",c.ys)}, peaks at ${show("UTS",c.uts)} ${unit("UTS")} and breaks at ${c.EL.toFixed(1)}% elongation. The typical bar yields at ${show("YS",pub.ys)}, peaks at ${show("UTS",pub.uts)} ${unit("UTS")} and breaks at ${pub.EL.toFixed(1)}%.`:shown?`Stress-strain curve for ${label(a)}. Your latest coupon yields at ${show("YS",runs[runs.length-1].ys)} ${unit("YS")}, peaks at ${show("UTS",runs[runs.length-1].uts)} ${unit("UTS")} and breaks at ${runs[runs.length-1].EL.toFixed(1)}% elongation.${pub?` The published curve yields at ${show("YS",a.YS)} and peaks at ${show("UTS",a.UTS)} ${unit("UTS")}.`:""}`:"Stress-strain chart. The curve appears after you pull a coupon.");
-  $("plot").innerHTML=`<style>#plot text{font:15px Barlow,"Segoe UI",sans-serif;fill:#4b5c55}#plot .lab{fill:#17231f;font-weight:500;paint-order:stroke;stroke:#fbfdfb;stroke-width:4px}</style>`+h;
+  $("plot").innerHTML=`<style>#plot text{font:15px Barlow,"Segoe UI",sans-serif;fill:#574f66}#plot .lab{fill:#201a2b;font-weight:500;paint-order:stroke;stroke:#fdfcfe;stroke-width:4px}</style>`+h;
   $("key").innerHTML=all.length?`<span><i></i>${ex?"This random bar":"Your latest coupon"}</span>`+(runs.length>1?`<span><i class="old"></i>${ex?"Earlier examples":"Earlier coupons"}</span>`:"")+(shown&&pub?`<span><i class="pub"></i>${ex?"Typical bar":"Published values"}</span>`:"")+(shown&&S.zoom==="yield"?`<span><i class="off"></i>0.2% offset line</span>`:"")+(shown&&!pub?"<span>No published curve: the source lists no strength values.</span>":""):"";
   document.querySelectorAll("[data-z]").forEach(b=>press(b,b.dataset.z===S.zoom));
   const ti=ex?"Example curve":"Stress-strain curve";if($("plotTitle").textContent!==ti)$("plotTitle").textContent=ti;
@@ -431,10 +431,10 @@ function drawCompare(){
     if(P==null)return `<div class="strip"><div><b>${NAMES[p]}</b></div><div class="hint">No published value in the source, so there is nothing to compare.</div><div class="v">You ${show(p,mine)} ${unit(p)}</div></div>`;
     const diff=Math.round((mine/P-1)*1000)/10||0,lim=lims[p],[k,t,why]=advise(p,diff,lim);if(k==="ok")good++;
     const off=Math.abs(diff)>span,txt=(diff>=0?"+":"")+diff.toFixed(1)+"%";
-    let g=`<rect x="${px(-lim)}" y="14" width="${px(lim)-px(-lim)}" height="24" fill="#cfe3d6"/><path d="M30 26H${SW-30}" stroke="#b5c6bd"/><path d="M${mid} 9V43" stroke="#b4540a" stroke-width="3"/>`;
-    rv.forEach(r=>{g+=`<circle cx="${px((r[p]/P-1)*100)}" cy="26" r="4" fill="#6e8bd0" stroke="#fbfdfb"><title>Coupon: ${show(p,r[p])} ${unit(p)}</title></circle>`});
-    const x=px(diff);g+=off?`<path d="${diff>0?`M${x-8} 17l14 9-14 9z`:`M${x+8} 17l-14 9 14 9z`}" fill="#1d4fc4"/>`:`<path d="M${x} 16l9 10-9 10-9-10z" fill="#1d4fc4" stroke="#fbfdfb" stroke-width="2"><title>You: ${txt}</title></path>`;
-    g+=[-30,-15,0,15,30].map(q=>`<text x="${px(q)}" y="56" text-anchor="middle" font-size="13" fill="#4b5c55">${q?(q>0?"+":"")+q+"%":"Published"}</text>`).join("");
+    let g=`<rect x="${px(-lim)}" y="14" width="${px(lim)-px(-lim)}" height="24" fill="#dccdf0"/><path d="M30 26H${SW-30}" stroke="#c5b9d6"/><path d="M${mid} 9V43" stroke="#b4540a" stroke-width="3"/>`;
+    rv.forEach(r=>{g+=`<circle cx="${px((r[p]/P-1)*100)}" cy="26" r="4" fill="#6e8bd0" stroke="#fdfcfe"><title>Coupon: ${show(p,r[p])} ${unit(p)}</title></circle>`});
+    const x=px(diff);g+=off?`<path d="${diff>0?`M${x-8} 17l14 9-14 9z`:`M${x+8} 17l-14 9 14 9z`}" fill="#1d4fc4"/>`:`<path d="M${x} 16l9 10-9 10-9-10z" fill="#1d4fc4" stroke="#fdfcfe" stroke-width="2"><title>You: ${txt}</title></path>`;
+    g+=[-30,-15,0,15,30].map(q=>`<text x="${px(q)}" y="56" text-anchor="middle" font-size="13" fill="#574f66">${q?(q>0?"+":"")+q+"%":"Published"}</text>`).join("");
     return `<div class="strip"><div><b>${NAMES[p]}</b><br><span class="hint">Normal spread ±${lim}%</span></div>
       <svg viewBox="0 0 ${SW} 60" role="img" aria-label="${NAMES[p]}: yours is ${txt} from published">${g}</svg>
       <div class="v">You ${show(p,mine)}, published ${show(p,P)} ${unit(p)}<br><span class="state ${k}">${t}</span> (${txt})${why?`<br><span class="hint">${why}</span>`:""}</div></div>`}).join("");
