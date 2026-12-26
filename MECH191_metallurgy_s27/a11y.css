@@ -45,3 +45,14 @@ canvas:focus-visible, svg:focus-visible { outline-offset: -3px !important; }
     scroll-behavior: auto !important;
   }
 }
+
+/* "Best viewed on a computer" note at the top of the main page and the pages it links to. */
+.screen-note {
+  padding: 8px 20px;
+  background: #fef3c7;
+  color: #78350f;
+  border-bottom: 1px solid #fcd34d;
+  font: 600 14px/1.5 "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  text-align: center;
+}
+@media print { .screen-note { display: none; } }

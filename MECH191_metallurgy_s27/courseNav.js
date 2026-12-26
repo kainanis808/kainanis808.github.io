@@ -1,9 +1,10 @@
 /*
  * courseNav.js - links Course Topics, slides, visualizations, references and handouts together.
  * -------------------------------------------------------------------------------------------
- * It draws two things:
+ * It draws three things:
  *   1. On courseTopics.html: a "For this part" row at the top of every part.
- *   2. On each visualization and reference page: a "Where this fits" line at the top.
+ *   2. On resources.html (Visualizations & References): the full list, grouped by unit and part.
+ *   3. On each visualization and reference page: a "Where this fits" line at the top.
  *
  * TO CHANGE A LINK, edit the lists below. Nothing else needs to be touched.
  *
@@ -11,12 +12,21 @@
  *   1. Add it to PAGES:   'V/file_name': ['Short name', 'week-7', ['V/related_page', 'R/related_page']],
  *      V = Visualizations folder, R = referencePages folder. The .html is left off.
  *      The second item is the part it belongs to. The third is up to three related pages.
- *   2. Add it to that part in PARTS so it shows on Course Topics.
+ *   2. Add it to that part in PARTS so it shows on Course Topics and on the Visualizations & References page.
  *   3. On the new page, put this line right after <body>:
  *      <script src="../courseNav.js"></script>
  */
 (function () {
   'use strict';
+
+  var UNITS = {
+    0: 'All Units',
+    1: 'Foundations',
+    2: 'Metal Families',
+    3: 'Testing, Inspection & Quality',
+    4: 'Manufacturing Processes',
+    5: 'Keeping Metal in Service'
+  };
 
   /* Each part: unit, part number, title, first slide page, visualizations, references */
   var PARTS = {
@@ -202,6 +212,34 @@
     };
     clear();
     window.addEventListener('resize', clear);
+    return;
+  }
+
+  /* Visualizations & References list */
+  var list = document.getElementById('resourceList');
+  if (list) {
+    var jump = document.getElementById('resourceJump');
+    Object.keys(UNITS).forEach(function (u) {
+      var id = u === '0' ? 'all-units' : 'unit-' + u;
+      var li = el('li'), a = el('a', '', u === '0' ? 'All Units' : 'Unit ' + u);
+      a.href = '#' + id; li.appendChild(a); jump.appendChild(li);
+      var sec = el('section'), h = el('h2', '', u === '0' ? UNITS[u] : 'Unit ' + u + ': ' + UNITS[u]);
+      h.id = id; sec.setAttribute('aria-labelledby', id); sec.appendChild(h);
+      Object.keys(PARTS).forEach(function (k) {
+        var p = PARTS[k];
+        if (String(p[0]) !== u) return;
+        if (p[0]) sec.appendChild(el('h3', '', 'Part ' + p[1] + ': ' + p[2]));
+        var ul = el('ul', 'res');
+        p[4].concat(p[5]).forEach(function (key) {
+          var item = el('li'), l = pageLink(key), v = key[0] === 'V';
+          l.appendChild(document.createTextNode(' '));
+          l.appendChild(el('span', v ? 'kind kind-v' : 'kind kind-r', v ? 'Interactive' : 'Reference'));
+          item.appendChild(l); ul.appendChild(item);
+        });
+        sec.appendChild(ul);
+      });
+      list.appendChild(sec);
+    });
     return;
   }
 
