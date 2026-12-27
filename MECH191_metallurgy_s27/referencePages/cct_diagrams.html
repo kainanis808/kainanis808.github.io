@@ -112,6 +112,21 @@
             padding: 12px;
             margin: 14px 0;
         }
+        .cct-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: center; }
+        .cct-grid svg { width: 100%; display: block; }
+        .cct-key { list-style: none; counter-reset: k; background: #eef3f8; border-radius: 10px; padding: 16px; }
+        .cct-key li { counter-increment: k; position: relative; padding-left: 32px; margin-bottom: 12px; font-size: 0.88rem; line-height: 1.45; color: #1a2433; }
+        .cct-key li:last-child { margin-bottom: 0; }
+        .cct-key li::before {
+            content: counter(k); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%;
+            background: #b8501a; color: #fff; font-weight: 700; font-size: 0.8rem; line-height: 22px; text-align: center;
+        }
+        .cct-key strong { display: block; color: #1e3a5f; }
+        @media (max-width: 760px) {
+            .cct-grid { grid-template-columns: 1fr; gap: 0; }
+            .section { padding: 16px 12px; }
+            .diagram-wrap { padding: 4px; }
+        }
         .back-link {
             display: block;
             text-align: center;
@@ -175,90 +190,95 @@
             over the diagram, one for each cooling method of interest; wherever a cooling curve crosses a
             transformation region, that microstructure forms.
         </p>
-        <div class="diagram-wrap">
-            <svg viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;display:block;margin:0 auto;" role="img" aria-label="Annotated CCT diagram: temperature on the vertical axis, log time on the horizontal axis. Horizontal lines mark A3 (about 800 °C), A1 (727 °C), Ms (about 300 °C), and Mf. C-shaped start (solid) and finish (dashed) curves bound the pearlite region (Ps, Pf) at upper right and the bainite region (Bs, Bf) below it. Four cooling curves run from upper left: water quench passes left of all curves and gives 100 percent martensite; oil quench clips the bainite nose for bainite plus martensite; air cool crosses the pearlite region; furnace cool gives coarse pearlite and ferrite.">
-                <rect width="800" height="520" fill="#ffffff"/>
-                <!-- axes -->
-                <line x1="110" y1="25" x2="110" y2="430" stroke="#334155" stroke-width="1.5"/>
-                <line x1="110" y1="430" x2="760" y2="430" stroke="#334155" stroke-width="1.5"/>
-                <text x="115" y="18" font-size="12" fill="#334155">Temperature</text>
-                <text x="435" y="452" font-size="12" fill="#334155" text-anchor="middle">Time (log scale) &#8594;</text>
-
-                <!-- reference lines -->
-                <line x1="110" y1="65" x2="760" y2="65" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"/>
-                <text x="695" y="61" font-size="11" fill="#64748b" text-anchor="end">A3 (&#8776;800&#176;C)</text>
-                <line x1="110" y1="95" x2="760" y2="95" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"/>
-                <text x="695" y="91" font-size="11" fill="#64748b" text-anchor="end">A1 (727&#176;C)</text>
-                <line x1="110" y1="330" x2="760" y2="330" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"/>
-                <text x="695" y="326" font-size="11" fill="#64748b" text-anchor="end">Ms (&#8776;300&#176;C)</text>
-                <line x1="110" y1="365" x2="760" y2="365" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"/>
-                <text x="695" y="361" font-size="11" fill="#64748b" text-anchor="end">Mf</text>
-
-                <!-- Pearlite start/finish C-curves -->
-                <path d="M 190,98 Q 230,150 260,195 Q 290,240 350,300" fill="none" stroke="#15803d" stroke-width="2.5"/>
-                <path d="M 250,102 Q 285,160 325,205 Q 375,255 450,310" fill="none" stroke="#15803d" stroke-width="2.5" stroke-dasharray="6 4"/>
-                <text x="196" y="92" font-size="11" fill="#15803d" font-weight="700" paint-order="stroke" stroke="#ffffff" stroke-width="3">Ps</text>
-                <text x="253" y="96" font-size="11" fill="#15803d" font-weight="700" paint-order="stroke" stroke="#ffffff" stroke-width="3">Pf</text>
-
-                <!-- Bainite start/finish C-curves -->
-                <path d="M 330,215 Q 365,260 385,280 Q 410,305 460,335" fill="none" stroke="#b45309" stroke-width="2.5"/>
-                <path d="M 380,220 Q 420,270 450,295 Q 490,325 555,360" fill="none" stroke="#b45309" stroke-width="2.5" stroke-dasharray="6 4"/>
-                <text x="336" y="209" font-size="11" fill="#b45309" font-weight="700" paint-order="stroke" stroke="#ffffff" stroke-width="3">Bs</text>
-                <text x="386" y="214" font-size="11" fill="#b45309" font-weight="700" paint-order="stroke" stroke="#ffffff" stroke-width="3">Bf</text>
-
-                <!-- compact legend in the open zone right of Ps/Pf, below A1 -->
-                <text x="510" y="128" font-size="10.5" fill="#15803d" font-weight="700">Pearlite:</text>
-                <text x="565" y="128" font-size="10.5" fill="#475569">solid = start, dashed = finish</text>
-                <text x="510" y="146" font-size="10.5" fill="#b45309" font-weight="700">Bainite:</text>
-                <text x="562" y="146" font-size="10.5" fill="#475569">solid = start, dashed = finish</text>
-
-                <!-- Cooling curves -->
-                <path d="M 115,32 C 120,170 130,320 140,430" fill="none" stroke="#2563eb" stroke-width="2.5"/>
-                <path d="M 115,32 C 150,150 260,320 310,430" fill="none" stroke="#d97706" stroke-width="2.5"/>
-                <path d="M 115,32 C 190,120 350,280 460,430" fill="none" stroke="#16a34a" stroke-width="2.5"/>
-                <path d="M 115,32 C 270,95 520,240 700,430" fill="none" stroke="#7c3aed" stroke-width="2.5"/>
-
-                <circle cx="140" cy="430" r="4" fill="#2563eb"/>
-                <circle cx="310" cy="430" r="4" fill="#d97706"/>
-                <circle cx="460" cy="430" r="4" fill="#16a34a" stroke="#117b38" stroke-width="1" vector-effect="non-scaling-stroke"/>
-                <circle cx="700" cy="430" r="4" fill="#7c3aed"/>
-
-                <!-- endpoint labels sit in the clear band just above the axis -->
-                <g font-size="11" font-weight="700" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">
-                    <text x="140" y="392" text-anchor="middle" fill="#2563eb">Water Quench</text>
-                    <text x="310" y="392" text-anchor="middle" fill="#ac5f05">Oil Quench</text>
-                    <text x="460" y="392" text-anchor="middle" fill="#12843c">Air Cool</text>
-                    <text x="700" y="392" text-anchor="middle" fill="#7c3aed">Furnace Cool</text>
-                </g>
-                <g font-size="10" font-weight="400" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">
-                    <text x="140" y="405" text-anchor="middle">100% Martensite</text>
-                    <text x="310" y="405" text-anchor="middle">Mart. + some Bainite</text>
-                    <text x="460" y="405" text-anchor="middle">Fine Pearlite</text>
-                    <text x="700" y="405" text-anchor="middle">Coarse Pearlite</text>
-                </g>
-
-                <text x="30" y="435" font-size="10" fill="#334155" transform="rotate(-90 30 435)">Room Temp</text>
-            </svg>
+        <div class="cct-grid">
+            <div class="diagram-wrap">
+                <svg viewBox="14 50 406 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CCT diagram: temperature on the vertical axis from 0 to 880 degrees C, time on a log scale on the horizontal axis. One solid curve shows where austenite starts to change and one dashed curve shows where the change finishes. Between them, pearlite is the upper zone and bainite is the lower zone. Ms (about 350 degrees C) and Mf (about 200 degrees C) mark where martensite starts and finishes. Three cooling curves start at the upper left: fast (water) passes left of the nose and forms martensite, medium (oil or air) passes through the bainite zone, and slow (furnace) passes through the pearlite zone. Numbers 1 to 6 match the key features list.">
+                    <!-- regions -->
+                    <path d="M388.1,122.6 382.6,122.8 375.2,123.1 366.3,123.4 356.5,123.7 346.4,124.2 336.3,124.7 326.8,125.3 318.5,126.0 310.9,126.8 303.6,127.7 296.5,128.7 289.7,129.8 283.2,131.0 277.1,132.3 271.4,133.5 266.3,134.9 261.7,136.3 257.6,137.8 254.0,139.4 250.8,141.0 247.9,142.7 245.2,144.4 242.7,146.1 240.2,147.8 237.9,149.5 235.9,151.2 234.1,153.0 232.6,154.7 231.1,156.5 229.6,158.2 228.0,159.9 226.3,161.6 224.5,163.2 222.7,164.8 221.0,166.3 219.2,167.8 217.4,169.2 283.1,169.2 283.3,169.0 284.5,167.2 285.6,165.4 286.7,163.7 287.9,161.9 289.2,160.2 290.7,158.6 292.4,157.0 294.2,155.4 296.2,153.8 298.2,152.3 300.4,150.8 302.8,149.3 305.4,147.9 308.3,146.6 311.5,145.3 315.0,144.1 318.9,142.9 323.0,141.8 327.3,140.7 331.8,139.7 336.5,138.7 341.4,137.8 346.3,137.0 351.8,136.3 358.0,135.6 364.5,135.0 371.1,134.5 377.4,134.1 383.2,133.7 388.0,133.3 391.6,133.0Z" fill="#d5ebe1"/>
+                    <path d="M217.4,169.2 217.3,169.3 215.3,170.8 213.1,172.3 210.6,173.9 207.8,175.4 204.6,176.9 201.1,178.5 197.6,180.0 194.0,181.5 190.5,183.1 187.3,184.6 184.5,186.1 181.9,187.7 179.5,189.3 177.2,190.9 175.0,192.5 173.1,194.0 171.4,195.5 170.0,197.0 168.8,198.4 168.0,199.7 167.4,200.9 167.1,202.0 167.0,203.1 167.1,204.2 167.5,205.3 168.1,206.4 168.8,207.6 169.8,208.9 171.1,210.1 172.6,211.4 174.3,212.8 176.2,214.1 178.2,215.5 180.4,216.9 182.8,218.3 185.5,219.9 188.7,221.6 192.2,223.4 195.8,225.1 199.3,226.8 202.5,228.4 205.2,229.7 207.1,230.6 290.6,230.6 288.9,229.5 286.6,228.0 283.7,226.2 280.6,224.2 277.5,222.1 274.5,220.0 271.8,217.9 269.8,215.9 268.1,213.9 266.7,211.9 265.5,209.9 264.5,207.9 263.8,205.8 263.2,203.8 262.9,201.8 262.8,199.9 263.0,198.1 263.4,196.4 264.2,194.7 265.1,193.0 266.2,191.3 267.3,189.6 268.5,187.9 269.8,186.1 271.0,184.3 272.5,182.4 274.0,180.4 275.6,178.5 277.3,176.5 278.9,174.5 280.5,172.6 281.9,170.8 283.1,169.2Z" fill="#dae6f7"/>
+                    <path d="M54.0,230.6 207.1,230.6 269.8,276.6 54.0,276.6Z" fill="#f8e0de"/>
+                    <path d="M217.4,169.2 283.1,169.2" fill="none" stroke="#8a97a6" stroke-width="1" stroke-dasharray="1.5 2"/>
+                    <!-- A1, Ms, Mf, start and finish curves -->
+                    <path d="M54.0,114.9 402.0,114.9" fill="none" stroke="#8a97a6" stroke-width="1" stroke-dasharray="1.5 2"/>
+                    <text x="402.0" y="110.9" font-size="9" font-weight="400" fill="#52606f" text-anchor="end">727&#176;C (A&#8321; line)</text>
+                    <path d="M54.0,230.6 207.1,230.6" fill="none" stroke="#1a2433" stroke-width="1.75"/>
+                    <path d="M54.0,276.6 269.8,276.6" fill="none" stroke="#1a2433" stroke-width="1.5" stroke-dasharray="6 4"/>
+                    <path d="M388.1,122.6 382.6,122.8 375.2,123.1 366.3,123.4 356.5,123.7 346.4,124.2 336.3,124.7 326.8,125.3 318.5,126.0 310.9,126.8 303.6,127.7 296.5,128.7 289.7,129.8 283.2,131.0 277.1,132.3 271.4,133.5 266.3,134.9 261.7,136.3 257.6,137.8 254.0,139.4 250.8,141.0 247.9,142.7 245.2,144.4 242.7,146.1 240.2,147.8 237.9,149.5 235.9,151.2 234.1,153.0 232.6,154.7 231.1,156.5 229.6,158.2 228.0,159.9 226.3,161.6 224.5,163.2 222.7,164.8 221.0,166.3 219.2,167.8 217.3,169.3 215.3,170.8 213.1,172.3 210.6,173.9 207.8,175.4 204.6,176.9 201.1,178.5 197.6,180.0 194.0,181.5 190.5,183.1 187.3,184.6 184.5,186.1 181.9,187.7 179.5,189.3 177.2,190.9 175.0,192.5 173.1,194.0 171.4,195.5 170.0,197.0 168.8,198.4 168.0,199.7 167.4,200.9 167.1,202.0 167.0,203.1 167.1,204.2 167.5,205.3 168.1,206.4 168.8,207.6 169.8,208.9 171.1,210.1 172.6,211.4 174.3,212.8 176.2,214.1 178.2,215.5 180.4,216.9 182.8,218.3 185.5,219.9 188.7,221.6 192.2,223.4 195.8,225.1 199.3,226.8 202.5,228.4 205.2,229.7 207.1,230.6" fill="none" stroke="#1a2433" stroke-width="2"/>
+                    <path d="M391.6,133.0 388.0,133.3 383.2,133.7 377.4,134.1 371.1,134.5 364.5,135.0 358.0,135.6 351.8,136.3 346.3,137.0 341.4,137.8 336.5,138.7 331.8,139.7 327.3,140.7 323.0,141.8 318.9,142.9 315.0,144.1 311.5,145.3 308.3,146.6 305.4,147.9 302.8,149.3 300.4,150.8 298.2,152.3 296.2,153.8 294.2,155.4 292.4,157.0 290.7,158.6 289.2,160.2 287.9,161.9 286.7,163.7 285.6,165.4 284.5,167.2 283.3,169.0 281.9,170.8 280.5,172.6 278.9,174.5 277.3,176.5 275.6,178.5 274.0,180.4 272.5,182.4 271.0,184.3 269.8,186.1 268.5,187.9 267.3,189.6 266.2,191.3 265.1,193.0 264.2,194.7 263.4,196.4 263.0,198.1 262.8,199.9 262.9,201.8 263.2,203.8 263.8,205.8 264.5,207.9 265.5,209.9 266.7,211.9 268.1,213.9 269.8,215.9 271.8,217.9 274.5,220.0 277.5,222.1 280.6,224.2 283.7,226.2 286.6,228.0 288.9,229.5 290.6,230.6" fill="none" stroke="#1a2433" stroke-width="1.75" stroke-dasharray="6 4"/>
+                    <!-- cooling curves -->
+                    <path d="M61.0,81.8 63.2,82.1 66.1,82.3 69.7,82.7 73.6,83.1 77.6,83.6 81.7,84.3 85.5,85.2 88.8,86.4 91.8,87.8 94.7,89.3 97.4,91.0 100.1,92.9 102.7,95.1 105.1,97.5 107.5,100.2 109.7,103.3 111.8,106.7 113.7,110.6 115.6,114.7 117.3,119.1 118.9,123.7 120.5,128.6 122.1,133.5 123.6,138.6 125.1,143.8 126.5,149.3 127.9,155.0 129.3,160.9 130.5,166.9 131.8,172.8 132.9,178.8 134.0,184.6 135.1,190.3 136.0,196.1 136.9,201.8 137.7,207.6 138.5,213.4 139.3,219.1 140.2,224.9 141.0,230.6 141.9,236.4 142.8,242.1 143.7,247.8 144.6,253.5 145.5,259.3 146.3,265.0 147.2,270.8 148.0,276.6 148.7,282.8 149.5,289.5 150.3,296.4 151.0,303.3 151.7,309.8 152.3,315.6 152.8,320.5 153.2,324.2" fill="none" stroke="#b83232" stroke-width="2.5"/>
+                    <path d="M7,0 L-3,-4.5 L-3,4.5Z" fill="#b83232" transform="translate(153.2,324.2) rotate(84)"/>
+                    <path d="M61.0,81.8 65.9,82.1 72.7,82.4 80.8,82.8 89.7,83.2 98.9,83.8 107.9,84.5 116.3,85.4 123.6,86.4 129.9,87.6 135.9,88.9 141.6,90.4 146.9,92.0 151.9,93.7 156.6,95.7 161.1,97.8 165.4,100.2 169.3,102.9 172.9,105.8 176.2,109.0 179.3,112.4 182.1,115.9 184.8,119.4 187.3,122.9 189.7,126.3 191.9,129.7 193.8,133.2 195.5,136.7 197.0,140.2 198.5,143.7 200.0,147.2 201.7,150.6 203.6,153.9 205.8,157.2 208.0,160.4 210.3,163.7 212.7,166.9 215.1,169.9 217.6,172.9 220.2,175.8 222.8,178.5 225.4,180.9 228.1,183.2 230.9,185.4 233.8,187.5 236.6,189.5 239.5,191.4 242.5,193.3 245.4,195.3 248.4,197.2 251.4,198.9 254.6,200.6 257.7,202.2 260.8,204.0 263.9,205.9 266.9,208.1 269.8,210.7 272.6,213.6 275.4,216.8 278.2,220.3 280.9,223.9 283.5,227.7 286.0,231.7 288.4,235.7 290.6,239.8 292.7,244.0 294.7,248.2 296.5,252.6 298.3,257.1 299.9,261.7 301.5,266.5 303.0,271.5 304.6,276.6 306.1,282.4 307.7,288.9 309.2,295.8 310.6,302.7 312.0,309.4 313.2,315.4 314.2,320.5 315.0,324.2" fill="none" stroke="#2f62ad" stroke-width="2.5"/>
+                    <path d="M7,0 L-3,-4.5 L-3,4.5Z" fill="#2f62ad" transform="translate(315.0,324.2) rotate(78)"/>
+                    <path d="M61.0,81.8 70.2,82.0 82.9,82.3 98.1,82.5 114.7,82.9 131.8,83.3 148.3,83.7 163.3,84.3 175.8,84.9 186.0,85.6 194.9,86.3 202.8,87.1 209.9,87.9 216.5,88.9 222.7,90.0 228.8,91.2 235.0,92.5 241.1,94.1 246.9,95.8 252.5,97.6 257.8,99.5 262.8,101.6 267.7,103.7 272.3,105.8 276.7,107.9 280.9,110.0 284.7,112.3 288.3,114.6 291.7,116.9 295.0,119.3 298.2,121.6 301.3,124.0 304.6,126.3 307.8,128.5 310.9,130.5 313.9,132.5 317.0,134.5 319.9,136.7 322.9,139.0 325.9,141.7 328.9,144.7 332.0,148.1 335.1,151.8 338.2,155.8 341.3,160.0 344.4,164.4 347.4,169.0 350.4,173.7 353.3,178.5 356.1,183.3 358.9,188.3 361.7,193.3 364.5,198.6 367.1,204.0 369.6,209.6 372.0,215.4 374.2,221.4 376.1,227.8 377.9,234.5 379.5,241.6 381.0,248.7 382.4,255.9 383.7,263.1 385.0,270.0 386.3,276.6 387.7,283.3 389.0,290.2 390.2,297.1 391.5,303.9 392.6,310.2 393.6,315.8 394.4,320.6 395.0,324.2" fill="none" stroke="#1e6c52" stroke-width="2.5"/>
+                    <path d="M7,0 L-3,-4.5 L-3,4.5Z" fill="#1e6c52" transform="translate(395.0,324.2) rotate(80)"/>
+                    <!-- axes and labels -->
+                    <path d="M54.0,66.0 54.0,338.0 404.0,338.0" fill="none" stroke="#1a2433" stroke-width="1.5"/>
+                    <path d="M51.0,338.0 54.0,338.0" fill="none" stroke="#1a2433" stroke-width="1"/>
+                    <text x="48.0" y="341.0" font-size="9" font-weight="400" fill="#1a2433" text-anchor="end">0</text>
+                    <path d="M51.0,276.6 54.0,276.6" fill="none" stroke="#1a2433" stroke-width="1"/>
+                    <text x="48.0" y="279.6" font-size="9" font-weight="400" fill="#1a2433" text-anchor="end">200</text>
+                    <path d="M51.0,215.3 54.0,215.3" fill="none" stroke="#1a2433" stroke-width="1"/>
+                    <text x="48.0" y="218.3" font-size="9" font-weight="400" fill="#1a2433" text-anchor="end">400</text>
+                    <path d="M51.0,153.9 54.0,153.9" fill="none" stroke="#1a2433" stroke-width="1"/>
+                    <text x="48.0" y="156.9" font-size="9" font-weight="400" fill="#1a2433" text-anchor="end">600</text>
+                    <path d="M51.0,92.5 54.0,92.5" fill="none" stroke="#1a2433" stroke-width="1"/>
+                    <text x="48.0" y="95.5" font-size="9" font-weight="400" fill="#1a2433" text-anchor="end">800</text>
+                    <text x="16.0" y="62.0" font-size="9" font-weight="700" fill="#1a2433" text-anchor="start">Temp (&#176;C)</text>
+                    <text x="349.8" y="96.0" font-size="10" font-weight="700" fill="#1a2433" text-anchor="middle">Austenite</text>
+                    <text x="266.3" y="159.9" font-size="10" font-weight="700" fill="#1e6c52" text-anchor="middle">Pearlite</text>
+                    <text x="208.9" y="209.6" font-size="10" font-weight="700" fill="#2f62ad" text-anchor="middle">Bainite</text>
+                    <text x="193.2" y="259.3" font-size="10" font-weight="700" fill="#b83232" text-anchor="middle">Martensite</text>
+                    <text x="59.2" y="226.6" font-size="10" font-weight="700" fill="#1a2433" text-anchor="start">Ms</text>
+                    <text x="59.2" y="272.6" font-size="10" font-weight="700" fill="#1a2433" text-anchor="start">Mf</text>
+                    <text x="148.0" y="351.0" font-size="9" font-weight="700" fill="#b83232" text-anchor="middle">Fast (water)</text>
+                    <text x="148.0" y="362.0" font-size="9" font-weight="700" fill="#b83232" text-anchor="middle">Martensite</text>
+                    <text x="297.6" y="351.0" font-size="9" font-weight="700" fill="#2f62ad" text-anchor="middle">Medium (oil or air)</text>
+                    <text x="297.6" y="362.0" font-size="9" font-weight="700" fill="#2f62ad" text-anchor="middle">Bainite</text>
+                    <text x="381.1" y="351.0" font-size="9" font-weight="700" fill="#1e6c52" text-anchor="middle">Slow (furnace)</text>
+                    <text x="381.1" y="362.0" font-size="9" font-weight="700" fill="#1e6c52" text-anchor="middle">Pearlite</text>
+                    <text x="228.0" y="379.0" font-size="9" font-weight="700" fill="#1a2433" text-anchor="middle">Time (log scale) &#8594;</text>
+                    <circle cx="332.4" cy="124.1" r="7.5" fill="#b8501a" stroke="#fff"/>
+                    <text x="332.4" y="127.6" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+                    <circle cx="297.6" cy="153.0" r="7.5" fill="#b8501a" stroke="#fff"/>
+                    <text x="297.6" y="156.5" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+                    <circle cx="168.8" cy="202.1" r="7.5" fill="#b8501a" stroke="#fff"/>
+                    <text x="168.8" y="205.6" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+                    <circle cx="99.2" cy="230.6" r="7.5" fill="#b8501a" stroke="#fff"/>
+                    <text x="99.2" y="234.1" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+                    <circle cx="99.2" cy="276.6" r="7.5" fill="#b8501a" stroke="#fff"/>
+                    <text x="99.2" y="280.1" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+                    <circle cx="210.6" cy="87.6" r="7.5" fill="#b8501a" stroke="#fff"/>
+                    <text x="210.6" y="91.1" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+                    <circle cx="177.5" cy="376.0" r="7.5" fill="#b8501a" stroke="#fff"/>
+                    <text x="177.5" y="379.5" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+                </svg>
+            </div>
+            <ol class="cct-key" aria-label="Key features, numbered to match the diagram">
+                <li><strong>Start curve (solid)</strong> Where austenite begins to change: to pearlite in the upper zone, bainite in the lower zone.</li>
+                <li><strong>Finish curve (dashed)</strong> Where that change is complete.</li>
+                <li><strong>The nose</strong> The shortest time before austenite changes. Curves that pass to its left form martensite.</li>
+                <li><strong>Ms and Mf lines</strong> Martensite starts forming at Ms and finishes at Mf. It depends on temperature, not time.</li>
+                <li><strong>Cooling curves</strong> Follow one from the top left down. The regions it crosses are what the steel becomes.</li>
+                <li><strong>Time is on a log scale</strong> Equal spaces mean 1, 10, 100, 1,000 seconds. A small move right is a much longer time.</li>
+            </ol>
         </div>
 
-        <p class="section-label">Key Features</p>
-        <table><caption class="sr-only">Anatomy of a CCT Diagram</caption>
-            <thead><tr><th scope="col">Feature</th><th scope="col">What It Marks</th></tr></thead>
+        <p class="section-label">Two More Terms to Know</p>
+        <table><caption class="sr-only">Two More Terms to Know</caption>
+            <thead><tr><th scope="col">Term</th><th scope="col">What It Means</th></tr></thead>
             <tbody>
-                <tr><td class="code">A1 / A3</td><td>Lower/upper critical temperatures — above these, the steel is fully austenite; transformation on cooling cannot start above A1.</td></tr>
-                <tr><td class="code">Ps / Pf</td><td>Pearlite start / finish curves — the "nose" is the shortest time at which pearlite can begin forming, usually near 500&ndash;600&#176;C.</td></tr>
-                <tr><td class="code">Bs / Bf</td><td>Bainite start / finish curves — sit at lower temperature and (in alloy steels) longer time than the pearlite nose.</td></tr>
-                <tr><td class="code">Ms / Mf</td><td>Martensite start / finish — not curves but flat temperatures; martensite forms by a diffusionless, athermal shear transformation the instant untransformed austenite drops below Ms, regardless of how long it takes to get there.</td></tr>
-                <tr><td class="code">Critical cooling rate</td><td>The fastest cooling curve that just clears (misses) the nose of the C-curve. Any cooling rate at or above this yields 100% martensite; anything slower lets some pearlite or bainite form first.</td></tr>
+                <tr><td class="code">A1 / A3</td><td>Lower and upper critical temperatures. Above A3 the steel is fully austenite. Austenite cannot start changing to pearlite until it cools below A1. (A3 is not drawn on this diagram.)</td></tr>
+                <tr><td class="code">Critical cooling rate</td><td>The slowest cooling that still passes to the left of the nose. Cooling at this rate or faster forms martensite. Anything slower lets some pearlite or bainite form first.</td></tr>
             </tbody>
         </table>
-        <p class="note">This schematic is generic — for a real alloy, always read the nose position, Ms/Mf temperatures, and bainite bay shape from that steel's own CCT diagram (found in the ASM Atlas of CCT Diagrams or a mill's data sheet).</p>
+        <p class="note">Simplified drawing. Every steel has its own CCT diagram — for a real alloy, always read the nose position, Ms/Mf temperatures, and bainite bay shape from that steel's own CCT diagram (found in the ASM Atlas of CCT Diagrams or a mill's data sheet).</p>
     </div>
 
     <!-- COOLING METHODS -->
     <div class="section">
         <h2>Cooling Methods &amp; What They Produce</h2>
-        <p>The four cooling curves in the diagram above correspond to the four heat-treating operations a technician actually performs:</p>
+        <p>The diagram above shows three general cooling speeds: fast, medium, and slow. In the shop, the medium speed covers both air cooling and oil quenching, so this table lists four methods. What the medium speed forms depends on the steel:</p>
         <table><caption class="sr-only">Cooling Methods &amp; What They Produce</caption>
             <thead>
                 <tr>
@@ -273,21 +293,21 @@
                 <tr>
                     <td>Furnace cool <span class="badge badge-furnace">Anneal</span></td>
                     <td>Slowest</td>
-                    <td>Crosses Ps/Pf near A1 (high temperature)</td>
+                    <td>Crosses the pearlite zone near A1 (high temperature)</td>
                     <td>Coarse pearlite</td>
                     <td>Lowest — softest, most machinable/ductile</td>
                 </tr>
                 <tr>
                     <td>Air cool <span class="badge badge-air">Normalize</span></td>
                     <td>Moderate</td>
-                    <td>Crosses Ps/Pf nearer the nose</td>
-                    <td>Fine pearlite</td>
+                    <td>Crosses the pearlite zone lower down (or the bainite zone in some alloy steels)</td>
+                    <td>Fine pearlite (bainite in some alloy steels)</td>
                     <td>Moderate — refined grain, higher strength than annealed</td>
                 </tr>
                 <tr>
                     <td>Oil quench</td>
                     <td>Fast</td>
-                    <td>Clips the bainite bay before reaching Ms</td>
+                    <td>Crosses part of the bainite zone before reaching Ms</td>
                     <td>Martensite + some bainite (varies with section size)</td>
                     <td>High</td>
                 </tr>
@@ -344,11 +364,11 @@
             <thead><tr><th scope="col">Step</th><th scope="col">What to Check</th></tr></thead>
             <tbody>
                 <tr><td>1</td><td>Follow the cooling curve down from the austenitizing temperature.</td></tr>
-                <tr><td>2</td><td>Does it cross the Ps curve? If yes, note the temperature/time of crossing — pearlite formation begins there.</td></tr>
-                <tr><td>3</td><td>Does it cross Pf before exiting the pearlite region? If yes, pearlite formation completes; if the curve exits first, only partial pearlite forms and the rest of the austenite is still available to transform further down.</td></tr>
-                <tr><td>4</td><td>Repeat for Bs/Bf if the curve reaches the bainite region with untransformed austenite remaining.</td></tr>
+                <tr><td>2</td><td>Does it cross the solid start curve? If yes, note the temperature and time. Crossing in the upper zone starts pearlite; crossing in the lower zone starts bainite.</td></tr>
+                <tr><td>3</td><td>Does it cross the dashed finish curve? If yes, the change is complete. If not, only some of the austenite has changed and the rest can still change further down.</td></tr>
+                <tr><td>4</td><td>If the curve passes from the pearlite zone into the bainite zone with austenite remaining, that austenite can form bainite.</td></tr>
                 <tr><td>5</td><td>Any austenite still untransformed when the curve crosses Ms converts to martensite instantly; anything remaining below Mf is essentially all martensite (small amounts of retained austenite are common in higher-carbon/alloy steels).</td></tr>
-                <tr><td>6</td><td>The room-temperature microstructure is the sum of whatever formed at each stage — e.g., a curve that partially crosses Ps/Pf and then Ms yields a pearlite + martensite mixture.</td></tr>
+                <tr><td>6</td><td>The room-temperature microstructure is the sum of whatever formed at each stage — e.g., a curve that crosses the start curve in the pearlite zone but not the finish curve, and then crosses Ms, yields a pearlite + martensite mixture.</td></tr>
             </tbody>
         </table>
     </div>
