@@ -5,6 +5,10 @@
     <script src="a11y.js"></script>
     <meta name="robots" content="noindex, nofollow">
     <title>Mechatronics 191: Metallurgy</title>
+    <style>
+        .print-btn { margin: 0 8px; padding: 4px 14px; font: inherit; font-weight: 600; color: #ffffff; background: #1e3a5f; border: 1px solid #1e3a5f; border-radius: 6px; cursor: pointer; }
+        .print-btn:hover { background: #2b5288; }
+    </style>
 </head>
 <body>
 <aside class="screen-note" aria-label="Viewing note">Best viewed on a computer. These pages may not display well on a phone.</aside>
@@ -42,7 +46,9 @@
 
 <h2>Course Outcomes</h2>
 <ul>
-    <li><a href="./semesterActivity/MECH191_Week1_Research_S27.docx" download>Week 1 Research (Word document)</a></li>
+    <li><a href="./semesterActivity/MECH191_Week1_Research_S27.docx" download>Week 1 Research (Word document)</a>
+        <button type="button" class="print-btn" data-pdf="./semesterActivity/MECH191_Week1_Research_S27_print.pdf" aria-label="Print Week 1 Research">Print</button>
+        <a href="./semesterActivity/MECH191_Week1_Research_S27_print.pdf" target="_blank" rel="noopener">Open PDF</a></li>
     <li><a href="./semesterActivity/index.html">Metallurgy Portfolio</a></li>
     <li><a href="./Visualizations/tensile_test_lab.html">Virtual Tensile Tester</a></li>
     <li><a href="./printOuts/index.html">Printable Handouts</a></li>
@@ -50,5 +56,32 @@
 
  <p style="text-align: center;"><a href="/MECH191_metallurgy_s27/index.html">Back to Main Course Page</a></p>
 </main>
+<script>
+/* Print buttons. To add one for another week, copy a list item above and change the file names.
+   Print and Open PDF use the "_print.pdf" file, which leaves out the "Start Here" instructions page.
+   The PDF loads in a hidden frame and its print window opens. If a browser can't do that,
+   the PDF opens instead, and students can print it from there. */
+document.querySelectorAll('.print-btn').forEach(function (btn) {
+    var pdf = btn.getAttribute('data-pdf');
+    var frame = null;
+    function openPdf() { if (!window.open(pdf, '_blank')) { window.location.href = pdf; } }
+    function printFrame() {
+        try { frame.contentWindow.focus(); frame.contentWindow.print(); }
+        catch (e) { openPdf(); }
+    }
+    btn.addEventListener('click', function () {
+        if (navigator.pdfViewerEnabled === false) { openPdf(); return; }
+        if (frame) { printFrame(); return; }
+        frame = document.createElement('iframe');
+        frame.title = 'Document to print';
+        frame.setAttribute('aria-hidden', 'true');
+        frame.tabIndex = -1;
+        frame.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;';
+        frame.onload = function () { setTimeout(printFrame, 300); };
+        frame.src = pdf;
+        document.body.appendChild(frame);
+    });
+});
+</script>
 </body>
 </html>
