@@ -80,7 +80,7 @@
     'V/grain_boundaries':           ['Grain Boundaries', 'week-1', ['V/crystal_structures', 'V/hot_cold_working', 'V/solidification']],
     'V/iron_carbon_phase_diagram':  ['Iron-Carbon Phase Diagram', 'week-4', ['R/cct_diagrams', 'R/aisi_sae_codes']],
     'V/stress_strain_curve':        ['Stress-Strain Curve', 'week-7', ['V/tensile_test_lab', 'R/hardness_scales']],
-    'V/tensile_test_lab':           ['Tensile Test Simulator', 'week-7', ['V/stress_strain_curve', 'R/hardness_scales']],
+    'V/tensile_test_lab':           ['Virtual Tensile Tester', 'week-7', ['V/stress_strain_curve', 'R/hardness_scales']],
     'V/solidification':             ['Solidification', 'week-10', ['V/sand_casting', 'V/grain_boundaries', 'R/casting_defects']],
     'V/sand_casting':               ['Sand Casting', 'week-10', ['V/die_casting', 'V/investment_casting', 'R/casting_defects']],
     'V/die_casting':                ['Die Casting', 'week-10', ['V/sand_casting', 'V/investment_casting', 'R/casting_defects']],
@@ -136,7 +136,7 @@
     'R/corrosion_protection_guide': ['Corrosion Protection', 'week-16', ['V/corrosion', 'R/pren_stainless_steel']],
     'R/ppe_guide':                  ['PPE Guide', 'skills', ['R/microscope_etchants', 'R/etchant_sds']],
     'R/key_terms_glossary':         ['Key Terms & Vocabulary', 'skills', []],
-    'R/microscope_etchants':        ['Microscope & Etchants', 'skills', ['R/etchant_sds', 'R/ppe_guide']],
+    'R/microscope_etchants':        ['Etchants', 'skills', ['R/etchant_sds', 'R/ppe_guide']],
     'R/etchant_sds':                ['Etchant Safety Data Sheets', 'skills', ['R/microscope_etchants', 'R/ppe_guide']]
   };
 

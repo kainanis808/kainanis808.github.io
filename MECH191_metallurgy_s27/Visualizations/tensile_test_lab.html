@@ -6,9 +6,9 @@
 <link rel="stylesheet" href="../a11y.css">
 <script src="../a11y.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tensile Test Lab – MECH191</title>
+<title>Virtual Tensile Tester – MECH191</title>
 <!--
-  TENSILE TEST LAB: a classroom simulator.
+  VIRTUAL TENSILE TESTER: a classroom simulator.
   It needs no server, build step or login. The only shared files are ../a11y.css and ../a11y.js.
 
   INSTRUCTORS: everything you are likely to change is in the first <script> block below:
@@ -164,7 +164,7 @@ const ALLOYS = [
 </script>
 
 <header><div class="wrap">
-  <h1>Tensile Test Lab</h1>
+  <h1>Virtual Tensile Tester</h1>
   <label aria-live="off">Alloy<select id="alloy"></select></label>
   <div class="seg" role="group" aria-label="Units"><button data-u="us">ksi</button><button data-u="si">MPa</button></div>
 </div></header>
@@ -493,7 +493,7 @@ $("exEnd").addEventListener("click",()=>{ex=null;drawPlot();drawRig();$("exGo").
 $("print").addEventListener("click",()=>window.print());
 $("csv").addEventListener("click",()=>{
   const a=A(),d=D(),q=x=>{let s=String(x);if(/^[=+@-]/.test(s)&&Number.isNaN(Number(s)))s="'"+s;return`"${s.replace(/"/g,'""')}"`},rows=[];
-  rows.push(["Tensile Test Lab (simulated results)"],["Alloy",label(a)],["Student source",d.source],[],["Property","Unit","Your value","Published","Difference (%)"]);
+  rows.push(["Virtual Tensile Tester (simulated results)"],["Alloy",label(a)],["Student source",d.source],[],["Property","Unit","Your value","Published","Difference (%)"]);
   PROPS.forEach(p=>rows.push([NAMES[p],unit(p),show(p,d.used[p]),...(pubVal(p)==null?["not listed",""]:[show(p,pubVal(p)),(Math.round((d.used[p]/pubVal(p)-1)*1000)/10||0).toFixed(1)])]));
   rows.push([],["Coupon","Modulus "+unit("E"),"Yield "+unit("YS"),"Tensile "+unit("UTS"),"Elongation %","Hardness "+unit("HARD")]);
   d.runs.map(runVals).forEach((r,i)=>rows.push([i+1,...["E","YS","UTS","EL","HARD"].map(p=>show(p,r[p]))]));
